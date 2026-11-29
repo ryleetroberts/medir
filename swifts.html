@@ -192,7 +192,6 @@
   <header class="page-head">
     <div class="page-mark"><svg class="sigil" viewBox="0 0 24 24" role="img" aria-label="The Zephyr Between Horizons: Air, Boundaries, Storms"><title>The Zephyr Between Horizons: Air, Boundaries, Storms</title><path d="M13.6 2.6 6 13.4h5.3l-1.5 8 7.9-11.3h-5.4z"/></svg></div>
     <h1 class="page-title">The Three Swifts</h1>
-    <p class="page-sub">Bring each swift to its nest.</p>
   </header>
 
   <main class="stage">
@@ -250,10 +249,12 @@
 <script>
 /* ────────────────────────────────────────────────────────────────
    The Three Swifts. Columns A–E run west to east, rows 1–5 north to
-   south. BREATH is the chamber's supply across all three boards; set it
-   to null to hide the count and allow unlimited gusts.
+   south. BREATH is the chamber's supply across all three boards: the
+   first try, the second, and every try after that. When the breath runs
+   out, Recall the swifts refills it for the next try. Set BREATH to null
+   to hide the count and allow unlimited gusts.
    ──────────────────────────────────────────────────────────────── */
-var BREATH = 40;
+var BREATH = [40, 40, 50];
 
 /* ENGINE START */
 var DIRS = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
@@ -272,7 +273,7 @@ var SWIFTS = {
 };
 var BOARDS = [
   { roman: 'I', eldest: null, seal: false,
-    intro: 'Open a mouth to send a gust across the hall.',
+    intro: 'Activate a mouth to send a gust across the hall.',
     rocks: [[3, 1], [0, 3], [2, 3], [4, 4]],
     swifts: { ash: { at: [0, 0], nest: [0, 4] }, gold: { at: [4, 1], nest: [2, 2] }, red: { at: [4, 2], nest: [1, 2] } } },
   { roman: 'II', eldest: 'ash', seal: false,
@@ -330,7 +331,7 @@ if (typeof document !== 'undefined') (function () {
   var game = load();
   var busy = false, lastSealed = -1;
 
-  function fresh() { return { board: 0, seqs: [[], [], []], solved: [false, false, false], spent: 0 }; }
+  function fresh() { return { board: 0, seqs: [[], [], []], solved: [false, false, false], spent: 0, tries: 0 }; }
   function load() {
     try { var g = JSON.parse(localStorage.getItem(KEY)); if (g && g.seqs && g.seqs.length === 3) return g; } catch (e) {}
     return fresh();
@@ -339,7 +340,12 @@ if (typeof document !== 'undefined') (function () {
 
   var B = function () { return BOARDS[game.board]; };
   var seq = function () { return game.seqs[game.board]; };
-  function breathLeft() { return BREATH == null ? Infinity : BREATH - game.spent; }
+  function supply(t) {
+    if (BREATH == null) return Infinity;
+    if (t == null) t = game.tries || 0;
+    return BREATH[Math.min(t, BREATH.length - 1)];
+  }
+  function breathLeft() { return supply() - game.spent; }
 
   /* ── drawing ── */
   var ARROWS = {
@@ -452,7 +458,7 @@ if (typeof document !== 'undefined') (function () {
     $('gusts').textContent = seq().length;
     if (BREATH == null) { $('breathBox').style.display = 'none'; }
     else {
-      $('breath').innerHTML = Math.max(0, left) + ' <small>of ' + BREATH + '</small>';
+      $('breath').innerHTML = Math.max(0, left) + ' <small>of ' + supply() + '</small>';
       $('breathBox').classList.toggle('low', left <= 5);
     }
     $('undo').style.visibility = seq().length ? 'visible' : 'hidden';
@@ -484,7 +490,7 @@ if (typeof document !== 'undefined') (function () {
 
     var lines = ['The <b>' + MOUTHS[m].name.toLowerCase() + ' mouth</b> breathes.'];
     if (!moved) lines.push('Nothing moves.');
-    res.settled.forEach(function (k) { lines.push('The ' + SWIFTS[k].name.toLowerCase() + ' swift settles.'); });
+    res.settled.forEach(function (k) { lines.push('The ' + SWIFTS[k].name.toLowerCase() + ' swift settles into its nest.'); });
     if (bd.seal) lines.push('The seal moves to the <b>' + MOUTHS[sealedMouth(bd, seq().length)].name.toLowerCase() + ' mouth</b>.');
     setLog(lines.join(' '));
 
@@ -496,14 +502,22 @@ if (typeof document !== 'undefined') (function () {
   }
 
   $('recall').addEventListener('click', function () {
-    if (busy || !seq().length) return;
+    var out = breathLeft() <= 0 && !allHome(replay(B(), seq()));
+    if (busy || (!seq().length && !out)) return;
+    var refill = '';
+    if (out) {
+      // the breath is spent: refill it for the next try
+      var before = supply();
+      game.tries = (game.tries || 0) + 1; game.spent = 0;
+      refill = supply() > before ? ' You feel the air pressure in the hall increase.' : ' The mouths draw breath again.';
+    }
     game.seqs[game.board] = []; save();
     var st = initial(B()), dist = {};
     Object.keys(st).forEach(function (k) { dist[k] = 3; });
     busy = true;
     var t = place(st, dist, false);
     setTimeout(function () { busy = false; render(); }, t * 1000 + 80);
-    setLog('The bronze feather calls the swifts back.');
+    setLog('The bronze feather calls the swifts back.' + refill);
     render();
   });
   $('undo').addEventListener('click', function () {
