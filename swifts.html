@@ -120,16 +120,19 @@
   /* ── The ledger ── */
   .ledger { display: flex; flex-direction: column; gap: 1rem; }
   .slab { padding: 1.2rem 1.35rem 1.3rem; background: var(--slab-fill); border: 1px solid var(--slab-edge); border-radius: var(--r-card); box-shadow: var(--slab-shadow); }
-  .boards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--well-fill); border-radius: calc(var(--r-ctl) + 4px); box-shadow: var(--well-shadow); }
-  .tab {
-    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
-    min-height: 46px; padding: .3rem .5rem;
-    background: transparent; border: 1px solid transparent; border-radius: var(--r-ctl);
-    font-family: var(--font-display); font-size: 1.125rem; color: var(--text-dim);
+  .boards { display: grid; grid-template-columns: 50px 1fr 50px; align-items: center; gap: 4px; padding: 4px; background: var(--well-fill); border-radius: calc(var(--r-ctl) + 4px); box-shadow: var(--well-shadow); }
+  .step {
+    display: grid; place-items: center; width: 50px; height: 46px; padding: 0;
+    color: var(--text-dim); background: var(--btn-fill);
+    border: 1px solid var(--slab-edge); border-radius: var(--r-ctl); box-shadow: var(--btn-shadow);
   }
-  .tab.on { background: var(--btn-fill); border-color: var(--slab-edge); box-shadow: var(--btn-shadow); color: var(--gold); }
-  .tab .won { width: .5rem; height: .5rem; transform: rotate(45deg); background: var(--gold); display: none; }
-  .tab.solved .won { display: block; }
+  .step svg { width: 1.1rem; height: 1.1rem; }
+  .step:active { box-shadow: var(--btn-press); }
+  .step[hidden] { display: grid; visibility: hidden; }
+  @media (hover: hover) and (pointer: fine) { .step:hover { color: var(--text); border-color: var(--gold-line); } }
+  .cur { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--gold); }
+  .cur .won { width: .5rem; height: .5rem; transform: rotate(45deg); background: var(--gold); visibility: hidden; }
+  .cur.solved .won { visibility: visible; }
 
   .counts { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
   .count { padding: .8rem 1rem .85rem; background: var(--well-fill); border-radius: var(--r-ctl); box-shadow: var(--well-shadow); }
@@ -201,7 +204,11 @@
     </div>
 
     <div class="ledger">
-      <div class="boards" role="group" aria-label="Board" id="tabs"></div>
+      <div class="boards" role="group" aria-label="Board">
+        <button class="step" type="button" id="prev" aria-label="Previous board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+        <span class="cur" id="cur"><span id="curNum">I</span><span class="won" aria-hidden="true"></span></span>
+        <button class="step" type="button" id="nextBoard" aria-label="Next board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
 
       <div class="slab">
         <div class="counts">
@@ -229,10 +236,9 @@
         <summary>How the wind moves</summary>
         <ul>
           <li>Opening a mouth sends a gust across the hall. Every swift still in the air is carried until it meets a wall, a rock, or another swift.</li>
-          <li>A swift settles only when it comes to rest on its own nest. It can be carried straight over it.</li>
-          <li>A settled swift stays where it is, and other swifts stop against it.</li>
+          <li>A swift settles only when it comes to rest directly on its own nest; it can be carried straight over it.</li>
+          <li>The bronze feather recalls the swifts to where they began, though breath spent stays spent.</li>
           <li id="ruleEldest" hidden>The eldest swift is carried only one square by each gust.</li>
-          <li>The bronze feather recalls the swifts to where they began. Breath spent stays spent.</li>
         </ul>
       </details>
 
@@ -266,12 +272,15 @@ var SWIFTS = {
 };
 var BOARDS = [
   { roman: 'I', eldest: null, seal: false,
+    intro: 'Open a mouth to send a gust across the hall.',
     rocks: [[3, 1], [0, 3], [2, 3], [4, 4]],
     swifts: { ash: { at: [0, 0], nest: [0, 4] }, gold: { at: [4, 1], nest: [2, 2] }, red: { at: [4, 2], nest: [1, 2] } } },
   { roman: 'II', eldest: 'ash', seal: false,
+    intro: 'The columns grind into a new arrangement. The ash swift is the <b>eldest</b>: each gust carries it only one square.',
     rocks: [[2, 0], [1, 2], [3, 3], [1, 4]],
     swifts: { ash: { at: [0, 2], nest: [4, 4] }, gold: { at: [4, 1], nest: [0, 3] }, red: { at: [3, 1], nest: [3, 2] } } },
   { roman: 'III', eldest: 'ash', seal: true,
+    intro: 'The columns grind into a new arrangement. The <b>north mouth</b> is sealed.',
     rocks: [[3, 1], [2, 3], [2, 4], [4, 4]],
     swifts: { ash: { at: [4, 1], nest: [1, 0] }, gold: { at: [2, 2], nest: [0, 3] }, red: { at: [1, 1], nest: [1, 3] } } }
 ];
@@ -350,15 +359,10 @@ if (typeof document !== 'undefined') (function () {
       '<path d="M21.6 12.4 24 8.2l2.4 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
       tails + '</svg>';
   }
-  function nestSvg(tail) {
-    var ticks = '', n = tail;
-    for (var i = 0; i < n; i++) {
-      var x = 24 + (i - (n - 1) / 2) * 5;
-      ticks += '<path d="M' + x + ' 39v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
-    }
+  function nestSvg() {
     return '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor">' +
-      '<ellipse cx="24" cy="26" rx="16" ry="8.5" stroke-width="2.2" stroke-dasharray="3.2 2.2"/>' +
-      '<ellipse cx="24" cy="26" rx="10.5" ry="5" stroke-width="1.1" opacity=".7"/>' + ticks + '</svg>';
+      '<ellipse cx="24" cy="25" rx="16" ry="8.5" stroke-width="2.2" stroke-dasharray="3.2 2.2"/>' +
+      '<ellipse cx="24" cy="25" rx="10.5" ry="5" stroke-width="1.1" opacity=".7"/></svg>';
   }
 
   function buildMouths() {
@@ -373,16 +377,13 @@ if (typeof document !== 'undefined') (function () {
       hall.appendChild(b);
     });
   }
-  function buildTabs() {
-    BOARDS.forEach(function (bd, i) {
-      var t = document.createElement('button');
-      t.type = 'button'; t.className = 'tab'; t.dataset.b = i;
-      t.innerHTML = bd.roman + '<span class="won" aria-hidden="true"></span>';
-      t.setAttribute('aria-label', 'Board ' + bd.roman);
-      t.addEventListener('click', function () { if (busy) return; game.board = i; save(); drawBoard(); render(); setLog(seq().length ? '' : 'Open a mouth to send a gust across the hall.'); });
-      $('tabs').appendChild(t);
-    });
+  function goTo(i) {
+    if (busy || i < 0 || i >= BOARDS.length) return;
+    game.board = i; save(); drawBoard(); render();
+    setLog(seq().length ? '' : B().intro);
   }
+  $('prev').addEventListener('click', function () { goTo(game.board - 1); });
+  $('nextBoard').addEventListener('click', function () { goTo(game.board + 1); });
 
   function drawBoard() {
     var bd = B(), grid = $('grid'), flock = $('flock');
@@ -394,7 +395,7 @@ if (typeof document !== 'undefined') (function () {
       Object.keys(bd.swifts).forEach(function (k) {
         var n = bd.swifts[k].nest;
         if (n[0] === x && n[1] === y) {
-          c.innerHTML += '<div class="nest" data-k="' + k + '" style="--c:' + SWIFTS[k].color + '">' + nestSvg(SWIFTS[k].tail) + '<span class="nl">' + SWIFTS[k].name + ' nest</span></div>';
+          c.innerHTML += '<div class="nest" data-k="' + k + '" style="--c:' + SWIFTS[k].color + '">' + nestSvg() + '<span class="nl">' + SWIFTS[k].name + ' nest</span></div>';
         }
       });
       grid.appendChild(c);
@@ -444,11 +445,10 @@ if (typeof document !== 'undefined') (function () {
     }
     lastSealed = sealed;
 
-    document.querySelectorAll('.tab').forEach(function (t) {
-      var i = +t.dataset.b;
-      t.classList.toggle('on', i === game.board);
-      t.classList.toggle('solved', game.solved[i]);
-    });
+    $('curNum').textContent = bd.roman;
+    $('cur').classList.toggle('solved', game.solved[game.board]);
+    $('prev').hidden = game.board === 0;
+    $('nextBoard').hidden = game.board === BOARDS.length - 1;
     $('gusts').textContent = seq().length;
     if (BREATH == null) { $('breathBox').style.display = 'none'; }
     else {
@@ -513,14 +513,14 @@ if (typeof document !== 'undefined') (function () {
     save(); place(replay(B(), seq()), null, true); setLog('Last gust undone.'); render();
   });
   $('next').addEventListener('click', function () {
-    if (game.board < BOARDS.length - 1) { game.board++; save(); drawBoard(); render(); setLog('The columns grind into a new arrangement.'); }
+    goTo(game.board + 1);
   });
   var armed = false;
   $('restart').addEventListener('click', function () {
     var b = $('restart');
     if (!armed) { armed = true; b.textContent = 'Press again to start over'; setTimeout(function () { armed = false; b.textContent = 'Start the trial over'; }, 3000); return; }
     armed = false; b.textContent = 'Start the trial over';
-    game = fresh(); save(); drawBoard(); render(); setLog('Open a mouth to send a gust across the hall.');
+    game = fresh(); save(); drawBoard(); render(); setLog(B().intro);
   });
 
   // keyboard: an arrow key presses the mouth on that side of the hall
@@ -530,8 +530,8 @@ if (typeof document !== 'undefined') (function () {
     else if (e.key === 'Backspace') { e.preventDefault(); $('undo').click(); }
   });
 
-  buildMouths(); buildTabs(); drawBoard(); render();
-  if (!seq().length) setLog('Open a mouth to send a gust across the hall.');
+  buildMouths(); drawBoard(); render();
+  if (!seq().length) setLog(B().intro);
 })();
 </script>
 </body>
