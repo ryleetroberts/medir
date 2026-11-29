@@ -251,7 +251,8 @@
    The Three Swifts. Columns A–E run west to east, rows 1–5 north to
    south. BREATH is the chamber's supply across all three boards: the
    first try, the second, and every try after that. When the breath runs
-   out, Recall the swifts refills it for the next try. Set BREATH to null
+   out, Recall the swifts starts the trial over from board I with the
+   next try's supply. Set BREATH to null
    to hide the count and allow unlimited gusts.
    ──────────────────────────────────────────────────────────────── */
 var BREATH = [40, 40, 50];
@@ -504,13 +505,16 @@ if (typeof document !== 'undefined') (function () {
   $('recall').addEventListener('click', function () {
     var out = breathLeft() <= 0 && !allHome(replay(B(), seq()));
     if (busy || (!seq().length && !out)) return;
-    var refill = '';
     if (out) {
-      // the breath is spent: refill it for the next try
-      var before = supply();
-      game.tries = (game.tries || 0) + 1; game.spent = 0;
-      refill = supply() > before ? ' You feel the air pressure in the hall increase.' : ' The mouths draw breath again.';
+      // the breath is spent: the trial starts over from the first board with a fresh supply
+      var before = supply(), tries = (game.tries || 0) + 1;
+      game = fresh(); game.tries = tries; save();
+      drawBoard(); render();
+      setLog('The bronze feather calls the swifts back, and the columns grind into their first arrangement.' +
+        (supply() > before ? ' You feel the air pressure in the hall increase.' : ' The mouths draw breath again.'));
+      return;
     }
+    var refill = '';
     game.seqs[game.board] = []; save();
     var st = initial(B()), dist = {};
     Object.keys(st).forEach(function (k) { dist[k] = 3; });
