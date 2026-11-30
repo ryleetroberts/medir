@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090f" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<title>The Hall of Three Witnesses – The Mediran Chronicles</title>
+<link rel="stylesheet" href="crown.css"><script src="crown.js" defer></script>
+<script src="theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..600&family=Marcellus&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="medir.css">
+<style>
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: var(--page-w); margin: 0 auto;
+    padding: 0 var(--pad-r) calc(7rem + env(safe-area-inset-bottom)) var(--pad-l);
+  }
+  /* a compact heading so all twelve stones fit on one television screen */
+  .page-head { margin: clamp(.75rem, 2vw, 1.25rem) 0 clamp(1rem, 2vw, 1.5rem); }
+  .page-mark { margin-bottom: .45rem; }
+  .page-mark .sigil { width: 1.75rem; height: 1.75rem; }
+  .page-title { font-size: clamp(1.875rem, 1.2rem + 1.6vw, 2.75rem); }
+  .page-sub { margin-top: .35rem; max-width: 60rem; font-size: 1.0625rem; font-style: italic; }
+  :root[data-theme="light"] .page-head { margin-top: 2.25rem; margin-bottom: .6rem; }
+
+  /* ── The three witnesses ── */
+  .bench { display: grid; gap: 1.25rem; }
+  @media (min-width: 60rem) { .bench { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .witness h2 {
+    margin: 0 0 .7rem; padding-bottom: .5rem;
+    font-family: var(--font-display); font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--text);
+    border-bottom: 1px solid var(--groove-dark);
+  }
+  .witness h2 small { display: block; margin-top: .15rem; font-family: var(--font-ui); font-size: .8125rem; color: var(--text-dim); }
+  .stones { display: flex; flex-direction: column; gap: .65rem; }
+
+  .stone {
+    --pc: transparent;
+    position: relative; display: block; width: 100%;
+    padding: .8rem 1rem .85rem 1.15rem; text-align: left; color: var(--text);
+    background: var(--slab-fill); border: 1px solid var(--slab-edge); border-radius: var(--r-card);
+    box-shadow: var(--slab-shadow), inset 4px 0 0 var(--pc);
+    font-family: var(--font-text); font-size: 1.03rem; line-height: 1.5;
+    transition: box-shadow .15s, transform .15s, border-color .15s;
+  }
+  .stone:active { transform: translateY(1px); }
+  @media (hover: hover) and (pointer: fine) { .stone:not([disabled]):hover { border-color: var(--gold-line); } }
+  /* chosen and waiting for its partner */
+  .stone.sel { border-color: var(--gold-edge); background: var(--well-fill); box-shadow: var(--well-shadow), inset 0 0 0 1px var(--gold-edge); }
+  /* paired: a colored edge and the pair's mark */
+  .stone.paired { border-color: color-mix(in srgb, var(--pc) 55%, var(--slab-edge)); }
+  .mark {
+    position: absolute; top: .55rem; right: .6rem;
+    display: none; align-items: center; gap: .35rem;
+    font-family: var(--font-ui); font-size: .8125rem; font-weight: 500; color: var(--pc);
+  }
+  .mark::before { content: ''; width: .5rem; height: .5rem; transform: rotate(45deg); background: var(--pc); }
+  .stone.paired .mark { display: inline-flex; }
+  .stone.paired .txt { padding-right: 2.6rem; display: block; }
+  .stone[disabled] { cursor: default; }
+  .bench.done .stone { border-color: var(--gold-edge); }
+
+  /* ── The bar along the bottom ── */
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    padding: .75rem var(--bar-inline) calc(.75rem + env(safe-area-inset-bottom));
+    background: var(--bar-bg); border-top: 1px solid var(--slab-edge);
+    box-shadow: inset 0 1px 0 var(--groove-light), 0 -8px 20px -12px rgba(0,0,0,.35);
+    font-family: var(--font-ui);
+  }
+  .tally { display: flex; gap: 1.5rem; font-size: 1rem; font-weight: 500; color: var(--text-dim); white-space: nowrap; }
+  .tally b { color: var(--text); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+  .tally .spent b { color: var(--maroon); }
+  .log { flex: 1; min-width: 14rem; margin: 0; font-family: var(--font-text); font-size: 1.0625rem; font-style: italic; line-height: 1.45; color: var(--text-dim); }
+  .log.good { color: var(--gold); }
+  .acts { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 48px; padding: .45rem 1.1rem;
+    font-family: var(--font-ui); font-size: 1rem; font-weight: 500;
+    color: var(--text); background: var(--btn-fill);
+    border: 1px solid var(--border-hi); border-radius: var(--r-ctl); box-shadow: var(--btn-shadow);
+  }
+  .btn.primary { color: var(--on-gold); background: var(--gold-fill); border-color: var(--gold-edge); }
+  .btn.quiet { color: var(--text-dim); background: none; border-color: transparent; box-shadow: none; padding-inline: .6rem; }
+  .btn:active { box-shadow: var(--btn-press); }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  @media (hover: hover) and (pointer: fine) { .btn:not([disabled]):hover { border-color: var(--gold-line); } .btn.quiet:not([disabled]):hover { color: var(--text); border-color: transparent; } }
+</style>
+</head>
+<body style="--page-w:112rem">
+<nav class="medir-bar" aria-label="Site">
+  <a class="medir-home" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>The Mediran Chronicles</a>
+  <button class="medir-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track" aria-hidden="true"><span class="knob"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></span></button>
+</nav>
+
+<div class="wrap">
+  <header class="page-head">
+    <div class="page-mark"><svg class="sigil" viewBox="0 0 24 24" role="img" aria-label="The Zephyr Between Horizons: Air, Boundaries, Storms"><title>The Zephyr Between Horizons: Air, Boundaries, Storms</title><path d="M13.6 2.6 6 13.4h5.3l-1.5 8 7.9-11.3h-5.4z"/></svg></div>
+    <h1 class="page-title">The Hall of Three Witnesses</h1>
+    <p class="page-sub">Hear each life in its telling. Then set the pieces two by two. Tell us what lies on either side.</p>
+  </header>
+
+  <main class="bench" id="bench"></main>
+</div>
+
+<div class="bar">
+  <div class="tally">
+    <span>Pairs <b id="count">0</b> of 6</span>
+    <span id="freeBox">Free chances <b id="free">2</b></span>
+  </div>
+  <p class="log" id="log" aria-live="polite"></p>
+  <div class="acts">
+    <button class="btn primary" type="button" id="present" disabled>Present the pairs</button>
+    <button class="btn quiet" type="button" id="clear">Clear pairs</button>
+    <button class="btn quiet" type="button" id="restart">Start over</button>
+  </div>
+</div>
+
+<script>
+/* ────────────────────────────────────────────────────────────────
+   The Hall of Three Witnesses. FREE is how many wrong presentations
+   cost nothing; MESSAGES is what the bar says after each presentation.
+   ──────────────────────────────────────────────────────────────── */
+var FREE = 2;
+var MESSAGES = {
+  start: 'Select one stone, then another, to set them together.',
+  wrongFree: 'The stones grind against each other and fall apart again.',
+  wrongLast: 'The stones fall apart again. The air in the hall grows heavy.',
+  wrongCost: 'The stones fall apart, and the wind in the hall strikes.',
+  right: 'The twelve stones join along their broken edges, and the murals fill with color.'
+};
+
+var WITNESSES = [
+  { name: 'The ferrywoman', note: 'jaguar-marked, an oar across her knees', stones: [
+    'When I was small, my mother kept the ferry landing on the strait, and she rang the landing bell to call me in. The first time she let me take the little boat out alone, she rang it before I’d cleared the jetty. It was loud enough that I nearly dropped an oar. I turned around and rowed straight back.',
+    'I was older the next time, and I went farther. The sun was going down behind the islet when I looked back and saw her on the landing, pulling the bell rope with both hands. I could see the bell swinging. I couldn’t hear a thing.',
+    'When the ferry was mine, I took the short way to the islet shrine at high tide, straight over the old stepping stones. They were a fathom down, and I could see them under the keel, one after another in a line. One of my passengers that morning was a courier who complained the whole way that he usually walked it.',
+    'My son fished the western banks. The evening his boat was due, I stood at the end of the jetty and watched for his sail, the one patched in blue, until they lit the lamp on the islet shrine. There was nothing out there but the line where the sea met the sky.'
+  ]},
+  { name: 'The courier', note: 'cheetah-marked, a satchel over his shoulder', stones: [
+    'On my first run for the courier hall, they sent me out at dusk with a satchel and no lantern. The hall bell rang behind me as I left. The sun was already down, but there was light enough to read the waymarks, and I didn’t miss one.',
+    'The pass road climbs to a little shrine on the ridge. There’s a spring on the east side of it, and I always filled my flask there, because it runs down past my mother’s house to the harbor where I was born. From the shrine you can see the ferry crossing the strait on the far side.',
+    'I was coming down the pass one evening when I saw a fishing boat far out on the western sea, heading in, its sail patched in blue. Below me they were lighting the lamps in the courier hall. I could see the whole of that sail from where I stood.',
+    'When my knees went, the hall gave me the short run over the river bridge. I crossed it at first light every day for nine years. There’s a swift carved on the keystone that couriers touch for a fast road. By then it was worn so smooth you could only find it with your fingers.'
+  ]},
+  { name: 'The mason', note: 'leopard-marked, a mallet in her lap', stones: [
+    'I was apprenticed to a mason who’d been hired to lay stepping stones out to the islet shrine. We could only work at low tide, on dry sand, setting each stone in its line while the sea was out. His mallet rang so loud across the flats they could hear it in the village.',
+    'My first bridge crossed the river below the courier hall, where it runs east to the harbor. When we set the keystone, my master let me carve the mark: a swift with its wings out, every feather cut sharp enough to catch your thumb.',
+    'In my middle years, the hall asked me to build a shrine on the pass. I set it beside a spring on the western side of the ridge, a few paces from another spring on the east. The water from the western spring runs down to the strait. From the shrine door you can see clear to the edge of the sea.',
+    'I set the shrine’s last stone myself, before sunrise, so it would be done for the festival. I didn’t light a lamp. The stars were fading and the sun hadn’t cleared the hills, but there was light enough to see the joint close. I carved a small swift on the lintel, for luck.'
+  ]}
+];
+// stones are numbered 0–11 across the three witnesses, in order
+var KEY = ['0-1', '3-6', '2-8', '4-11', '7-9', '5-10'];
+var PAIR_COLORS = ['var(--ra)', 'var(--uc)', 'var(--bo)', 'var(--vr)', 'var(--at)', 'var(--lg)'];
+var NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+
+(function () {
+  var STORE = 'medir-witnesses-v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = load(), selected = -1;
+
+  function fresh() { return { pairs: [null, null, null, null, null, null], wrong: 0, solved: false }; }
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(STORE)); if (s && s.pairs && s.pairs.length === 6) return s; } catch (e) {}
+    return fresh();
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+  function pairOf(i) {
+    for (var p = 0; p < 6; p++) if (state.pairs[p] && state.pairs[p].indexOf(i) !== -1) return p;
+    return -1;
+  }
+  function made() { return state.pairs.filter(Boolean).length; }
+
+  function build() {
+    var bench = $('bench'), n = 0;
+    WITNESSES.forEach(function (w) {
+      var col = document.createElement('section');
+      col.className = 'witness';
+      col.innerHTML = '<h2>' + w.name + '<small>' + w.note + '</small></h2><div class="stones"></div>';
+      var list = col.querySelector('.stones');
+      w.stones.forEach(function (text) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'stone'; b.dataset.i = n++;
+        b.innerHTML = '<span class="txt">“' + text + '”</span><span class="mark"></span>';
+        b.addEventListener('click', function () { choose(+b.dataset.i); });
+        list.appendChild(b);
+      });
+      bench.appendChild(col);
+    });
+  }
+
+  function choose(i) {
+    if (state.solved) return;
+    var p = pairOf(i);
+    if (p !== -1) { state.pairs[p] = null; selected = -1; save(); render(); return; }   // undo a pair
+    if (selected === -1) { selected = i; render(); return; }
+    if (selected === i) { selected = -1; render(); return; }
+    var slot = state.pairs.indexOf(null);
+    state.pairs[slot] = [selected, i]; selected = -1; save(); render();
+  }
+
+  function render() {
+    document.querySelectorAll('.stone').forEach(function (b) {
+      var i = +b.dataset.i, p = pairOf(i);
+      b.classList.toggle('sel', i === selected);
+      b.classList.toggle('paired', p !== -1);
+      b.style.setProperty('--pc', p !== -1 ? PAIR_COLORS[p] : 'transparent');
+      b.querySelector('.mark').textContent = p !== -1 ? NUMERALS[p] : '';
+      b.disabled = state.solved;
+    });
+    $('bench').classList.toggle('done', state.solved);
+    $('count').textContent = made();
+    var free = Math.max(0, FREE - state.wrong);
+    $('free').textContent = free;
+    $('freeBox').classList.toggle('spent', free === 0);
+    $('present').disabled = state.solved || made() < 6;
+    $('clear').disabled = state.solved || made() === 0;
+  }
+
+  function setLog(text, good) { $('log').textContent = text; $('log').classList.toggle('good', !!good); }
+
+  $('present').addEventListener('click', function () {
+    if (made() < 6 || state.solved) return;
+    var given = state.pairs.map(function (pr) { return Math.min(pr[0], pr[1]) + '-' + Math.max(pr[0], pr[1]); });
+    var right = KEY.every(function (k) { return given.indexOf(k) !== -1; });
+    if (right) { state.solved = true; save(); render(); setLog(MESSAGES.right, true); return; }
+    state.wrong++; save(); render();
+    if (state.wrong < FREE) setLog(MESSAGES.wrongFree);
+    else if (state.wrong === FREE) setLog(MESSAGES.wrongLast);
+    else setLog(MESSAGES.wrongCost);
+  });
+  $('clear').addEventListener('click', function () {
+    if (state.solved) return;
+    state.pairs = [null, null, null, null, null, null]; selected = -1; save(); render(); setLog(MESSAGES.start);
+  });
+  var armed = false;
+  $('restart').addEventListener('click', function () {
+    var b = $('restart');
+    if (!armed) { armed = true; b.textContent = 'Press again to start over'; setTimeout(function () { armed = false; b.textContent = 'Start over'; }, 3000); return; }
+    armed = false; b.textContent = 'Start over';
+    state = fresh(); selected = -1; save(); render(); setLog(MESSAGES.start);
+  });
+
+  build(); render();
+  setLog(state.solved ? MESSAGES.right : MESSAGES.start, state.solved);
+})();
+</script>
+</body>
+</html>
