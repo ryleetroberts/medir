@@ -76,7 +76,6 @@
   }
   .tally { display: flex; gap: 1.5rem; font-size: 1rem; font-weight: 500; color: var(--text-dim); white-space: nowrap; }
   .tally b { color: var(--text); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
-  .tally .spent b { color: var(--maroon); }
   .log { flex: 1; min-width: 14rem; margin: 0; font-family: var(--font-text); font-size: 1.0625rem; font-style: italic; line-height: 1.45; color: var(--text-dim); }
   .log.good { color: var(--gold); }
   .acts { display: flex; gap: .5rem; flex-wrap: wrap; }
@@ -104,7 +103,6 @@
   <header class="page-head">
     <div class="page-mark"><svg class="sigil" viewBox="0 0 24 24" role="img" aria-label="The Zephyr Between Horizons: Air, Boundaries, Storms"><title>The Zephyr Between Horizons: Air, Boundaries, Storms</title><path d="M13.6 2.6 6 13.4h5.3l-1.5 8 7.9-11.3h-5.4z"/></svg></div>
     <h1 class="page-title">The Hall of Three Witnesses</h1>
-    <p class="page-sub">Hear each life in its telling. Then set the pieces two by two. Tell us what lies on either side.</p>
   </header>
 
   <main class="bench" id="bench"></main>
@@ -113,7 +111,6 @@
 <div class="bar">
   <div class="tally">
     <span>Pairs <b id="count">0</b> of 6</span>
-    <span id="freeBox">Free chances <b id="free">2</b></span>
   </div>
   <p class="log" id="log" aria-live="polite"></p>
   <div class="acts">
@@ -219,9 +216,6 @@ var NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
     });
     $('bench').classList.toggle('done', state.solved);
     $('count').textContent = made();
-    var free = Math.max(0, FREE - state.wrong);
-    $('free').textContent = free;
-    $('freeBox').classList.toggle('spent', free === 0);
     $('present').disabled = state.solved || made() < 6;
     $('clear').disabled = state.solved || made() === 0;
   }
