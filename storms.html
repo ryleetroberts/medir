@@ -156,7 +156,6 @@
           <button class="step" type="button" id="nextBoard" aria-label="Next board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
         </div>
         <div class="count"><div class="k">Storms</div><div class="v" id="count">0</div></div>
-        <div class="count" id="strikeBox"><div class="k">Times struck</div><div class="v" id="strikes">0</div></div>
       </div>
 
       <div class="slab">
@@ -166,7 +165,7 @@
           <button class="btn primary" type="button" id="storm">The storm arrives</button>
           <button class="btn quiet" type="button" id="undo">Undo</button>
         </div>
-        <p class="hint">Click a lit pillar in the next row to move the party there: straight ahead or one diagonal. You can change the choice until the storm arrives. A third strike in one crossing starts the board over with new pillars.</p>
+        <p class="hint">Click a lit pillar in the next row to move the party there: straight ahead or one diagonal. You can change the choice until the storm arrives.</p>
       </div>
     </div>
 
@@ -276,8 +275,6 @@ var SVG = {
     document.getElementById('prevBoard').hidden = game.board === 0;
     document.getElementById('nextBoard').hidden = game.board === BOARDS.length - 1;
     document.getElementById('count').innerHTML = s.done + ' <small>of ' + total + '</small>';
-    document.getElementById('strikes').innerHTML = s.strikes + ' <small>of ' + (MAX_STRIKES + 1) + '</small>';
-    document.getElementById('strikeBox').classList.toggle('low', s.strikes >= MAX_STRIKES);
 
     var html = '<div class="ledge"><div>Near ledge</div><div class="tokens">' + (s.pos < 0 && s.pending === null ? TOKEN : '') + '</div></div>';
     for (var r = 0; r < total; r++) {
@@ -310,7 +307,7 @@ var SVG = {
       }
     } else skyEl.hidden = true;
 
-    if (s.failed) { stormBtn.disabled = false; stormBtn.textContent = 'New pillars rise'; }
+    if (s.failed) { stormBtn.disabled = false; stormBtn.textContent = 'Begin again'; }
     else if (s.done >= total) { stormBtn.disabled = true; stormBtn.textContent = 'The board is crossed'; }
     else { stormBtn.disabled = s.pending === null; stormBtn.textContent = 'The storm arrives'; }
     document.getElementById('undo').disabled = !game.history.length;
@@ -336,7 +333,7 @@ var SVG = {
       var next = (s.crossing + 1) % n;
       game.boards[game.board] = freshBoard();
       game.boards[game.board].crossing = next;
-      game.boards[game.board].log = 'The pillars sink into the cloud, and new ones rise in a different order.';
+      game.boards[game.board].log = 'The new pillars stand in a different order.';
       save(); render(); return;
     }
     var r = s.done, f = FACES[c.faces[r]];
@@ -347,7 +344,7 @@ var SVG = {
     s.log = '<b>' + f.storm + '</b> from ' + f.name + '. ' + (hit ? 'The party is struck: <b>' + f.dmg + '</b> each.' : 'The party is spared.');
     if (s.strikes > MAX_STRIKES) {
       s.failed = true;
-      s.log += ' That is the third time this crossing. The pillars begin to sink.';
+      s.log += ' Then the cloud surges up over every pillar, and a flood washes the party into the white. You come to on the near ledge, soaked, as the pillars sink and new ones rise.';
     } else if (s.done >= c.faces.length) {
       s.log += ' The last storm passes. Step onto the far ledge.';
       if (game.solved.indexOf(game.board) < 0) game.solved.push(game.board);
