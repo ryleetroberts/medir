@@ -105,7 +105,13 @@
   .count .v { font-family: var(--font-ui); font-size: 1.5rem; font-weight: 500; color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
   .count .v small { font-size: .9375rem; font-weight: 400; color: var(--text-ghost); }
 
-  .log { min-height: 3.4em; margin: 0 0 1rem; font-size: 1.125rem; font-style: italic; line-height: 1.55; color: var(--text-dim); }
+  .sky { margin: 0 0 1rem; padding: .85rem 1.1rem; background: var(--well-fill); border-radius: var(--r-ctl); box-shadow: var(--well-shadow); }
+  .sky .k { font-family: var(--font-ui); font-size: .875rem; color: var(--text-dim); margin-bottom: .35rem; }
+  .sky p { margin: 0; font-size: 1.1875rem; line-height: 1.55; color: var(--text); }
+  .sky p + p { margin-top: .25rem; }
+  .sky.none p { color: var(--text-dim); font-style: italic; }
+  .sky[hidden] { display: none; }
+  .log { min-height: 1.6em; margin: 0 0 1rem; font-size: 1.125rem; font-style: italic; line-height: 1.55; color: var(--text-dim); }
   .log b { font-style: normal; font-weight: 600; color: var(--text); }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
@@ -152,6 +158,7 @@
       </div>
 
       <div class="slab">
+        <div class="sky" id="sky" aria-live="polite"></div>
         <p class="log" id="log" aria-live="polite"></p>
         <div class="acts">
           <button class="btn primary" type="button" id="storm">The storm arrives</button>
@@ -174,13 +181,17 @@
    ──────────────────────────────────────────────────────────────── */
 var BOARDS = [
   { roman: 'I',   faces: ["E","S","W","N","S","E","N","W","E","N"],
-    rows: ["RRTP","LTLP","LLPR","RPTP","LRPL","LRRP","PLTT","PRLL","PRLT","TPRR"] },
+    rows: ["RRTP","LTLP","LLPR","RPTP","LRPL","LRRP","PLTT","PRLL","PRLT","TPRR"],
+    opens: [1,1,1,1,1,1,1,1,1,1] },
   { roman: 'II',  faces: ["NE","SE","SW","E","NW","NE","SE","S","NE","SE"],
-    rows: ["LPTT","LRTT","PTTL","RPPT","PTTR","PPRT","PPTL","TRLL","RTPR","TTRP"] },
+    rows: ["LPTT","LRTT","PTTL","RPPT","PTTR","PPRT","PPTL","TRLL","RTPR","TTRP"],
+    opens: [1,0,1,0,1,0,1,0,1,0] },
   { roman: 'III', faces: ["S","N","E","S","S","N","NE","W","SE","E","NW","W"],
-    rows: ["TRPL","RTPL","TPRR","TPLL","LPPR","PLTT","PPTR","RPRL","RPTT","RRLT","LRPR","LTPR"] },
+    rows: ["TRPL","RTPL","TPRR","TPLL","LPPR","PLTT","PPTR","RPRL","RPTT","RRLT","LRPR","LTPR"],
+    opens: [1,0,1,0,0,1,0,1,0,1,0,0] },
   { roman: 'IV',  faces: ["SE","S","W","NE","SW","E","E","W","SW","S","NE","N","NW","N"],
-    rows: ["LTTR","LLPT","TPRL","RLPP","LLTP","RTLT","RRLT","RRTL","PRRL","PLRR","RTPP","TPLL","LRRP","TPPL"] }
+    rows: ["LTTR","LLPT","TPRL","RLPP","LLTP","RTLT","RRLT","RRTL","PRRL","PLRR","RTPP","TPLL","LRRP","TPPL"],
+    opens: [1,0,1,0,1,0,1,0,0,1,0,1,0,0] }
 ];
 var FACES = {
   N:  { name: 'the North',     storm: 'Lightning',     strikes: 'TR',  dmg: '2d10 Lightning' },
@@ -193,6 +204,18 @@ var FACES = {
   SW: { name: 'the Southwest', storm: 'A gale',        strikes: 'RP',  dmg: '2d10 Bludgeoning' }
 };
 var KINDS = { T: 'Tall', L: 'Short', R: 'Roofed', P: 'Polished' };
+var SIGN_OF = { N: ['still', 'dark'], S: ['still', 'sweat'], E: ['thunder', 'green'], W: ['thunder', 'red'],
+  NE: ['cold', 'green'], NW: ['cold', 'dark'], SE: ['swell', 'sweat'], SW: ['swell', 'red'] };
+var SIGN_TEXT = {
+  still:   'The wind drops, and the cloud below stops moving.',
+  thunder: 'Thunder rolls somewhere out of sight.',
+  cold:    'The air turns cold, and you can see your breath.',
+  swell:   'The cloud below rises and falls in long, slow swells.',
+  dark:    'The cloud below goes dark gray.',
+  sweat:   'Beads of water form on the pillars.',
+  green:   'The light turns green.',
+  red:     'The sky overhead turns red.'
+};
 var PARTY = [ { id: 'party', name: 'The party', ini: '', c: 'var(--gold)' } ];
 
 var SVG = {
@@ -293,6 +316,18 @@ var SVG = {
     stormBtn.disabled = !ready;
     stormBtn.textContent = st.done >= total ? 'The board is crossed' : 'The storm arrives';
     document.getElementById('undo').disabled = !game.history.length;
+    var sky = document.getElementById('sky');
+    if (st.done < total) {
+      sky.hidden = false;
+      var label = '<div class="k">Before storm ' + (st.done + 1) + '</div>';
+      if (b.opens[st.done]) {
+        sky.className = 'sky';
+        sky.innerHTML = label + SIGN_OF[b.faces[st.done]].map(function (k) { return '<p>' + SIGN_TEXT[k] + '</p>'; }).join('');
+      } else {
+        sky.className = 'sky none';
+        sky.innerHTML = label + '<p>No signs this time. The next storm comes on the heels of the last.</p>';
+      }
+    } else sky.hidden = true;
     logEl.innerHTML = st.log || (st.done === 0 ? 'The pillars rise out of the cloud. Choose where the party will stand for the first storm.' : '');
     st.flash = -1;
     var nx = hall.querySelector('.row.next') || hall.lastElementChild;
