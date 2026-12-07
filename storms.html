@@ -51,7 +51,7 @@
   .row.done.here { opacity: 1; }
 
   .pillar {
-    position: relative; flex: 1; min-height: 8.25rem;
+    position: relative; flex: 1; min-height: 6.6rem;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .2rem;
     padding: .35rem .25rem .4rem;
     background: var(--btn-fill); border: 1px solid var(--slab-edge); border-radius: var(--r-ctl); box-shadow: var(--btn-shadow);
@@ -59,7 +59,7 @@
     transition: border-color .15s, box-shadow .15s, background .2s;
   }
   .pillar .lane { position: absolute; top: .25rem; left: .4rem; font-size: .6875rem; color: var(--text-ghost); }
-  .pillar svg.kind { width: 2.6rem; height: 3rem; color: var(--text-dim); overflow: visible; }
+  .pillar svg.kind { width: 2.3rem; height: 2.6rem; color: var(--text-dim); overflow: visible; }
   .pillar .nm { font-size: .8125rem; color: var(--text-dim); }
   .pillar.reach { border-color: var(--gold-line); box-shadow: var(--gold-shadow); cursor: pointer; }
   @media (hover: hover) and (pointer: fine) { .pillar.reach:hover { background: var(--gold-fill); } }
@@ -178,32 +178,33 @@
    The Eight Faces. Each board has several prepared crossings of eight
    rows. A third strike in one crossing sinks the pillars and starts the
    next crossing (after the last, it goes back to the first).
-   Lanes 1–4 run top to bottom on screen.
+   Lanes 1–5 run top to bottom on screen. Every row has one pillar of
+   each kind and one extra.
    T tall, L short (low), R roofed, P polished.
    The page never names a storm before it arrives.
    ──────────────────────────────────────────────────────────────── */
 var BOARDS = [
   { roman: 'I', crossings: [
-    { faces: ["N", "S", "N", "W", "S", "S", "E", "S"], rows: ["TPTR", "LLPR", "LTPR", "TRPP", "LLPT", "RLLT", "TRPR", "LRLT"], opens: [1, 1, 1, 1, 1, 1, 1, 1] },
-    { faces: ["E", "N", "N", "W", "E", "S", "S", "N"], rows: ["LRTT", "RRPT", "LPRR", "TPTR", "RTRP", "PLTL", "RLTL", "LTPT"], opens: [1, 1, 1, 1, 1, 1, 1, 1] },
-    { faces: ["N", "E", "S", "W", "E", "E", "S", "E"], rows: ["TRRL", "RPRL", "PLLR", "RLTL", "LLRP", "TTPR", "PLRL", "PRRL"], opens: [1, 1, 1, 1, 1, 1, 1, 1] },
+    { faces: ["N", "S", "N", "W", "S", "S", "E", "S"], rows: ["PPTRL", "LLTRP", "PRTTL", "PLLRT", "RPTLL", "RLLTP", "LTPPR", "RPTRL"], opens: [1, 1, 1, 1, 1, 1, 1, 1] },
+    { faces: ["E", "N", "N", "W", "E", "S", "S", "N"], rows: ["PRTLP", "RLTPP", "TPLLR", "PLRTR", "RPLPT", "LRPPT", "RLLPT", "TPLLR"], opens: [1, 1, 1, 1, 1, 1, 1, 1] },
+    { faces: ["N", "E", "S", "W", "E", "E", "S", "E"], rows: ["RLTPP", "LPTRP", "RRPTL", "TPRLL", "TLLPR", "PTLRT", "TPLRT", "PLRLT"], opens: [1, 1, 1, 1, 1, 1, 1, 1] },
   ] },
   { roman: 'II', crossings: [
-    { faces: ["NW", "NE", "NE", "SE", "SW", "E", "SE", "S"], rows: ["PLTT", "PPTL", "RPRL", "PRTT", "LTPL", "TTRL", "LTRR", "RTLL"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
-    { faces: ["NE", "SE", "SE", "S", "SW", "E", "NW", "NE"], rows: ["TPPR", "TTRL", "TTRL", "TRLL", "TPLR", "TLRT", "RTLT", "RLPP"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
-    { faces: ["NW", "NE", "SW", "E", "NE", "SE", "SE", "S"], rows: ["RPTT", "TRPP", "TLRT", "LPRL", "TPLR", "PRTT", "PLTP", "LLPR"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
+    { faces: ["NW", "NE", "NE", "SE", "SW", "E", "SE", "S"], rows: ["LRRTP", "RLTPP", "TLRPL", "RLRPT", "LRPRT", "LTPRP", "RLTPL", "PRTLL"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
+    { faces: ["NE", "SE", "SE", "S", "SW", "E", "NW", "NE"], rows: ["TPLRT", "TTPLR", "RLRTP", "PTRLL", "LLRTP", "PTLPR", "RLTPT", "TRLPP"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
+    { faces: ["NW", "NE", "SW", "E", "NE", "SE", "SE", "S"], rows: ["TTLRP", "TLRPP", "RLPTP", "LLTPR", "LRPTT", "RPLTT", "PTLRP", "LTRLP"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
   ] },
   { roman: 'III', crossings: [
-    { faces: ["W", "S", "W", "SE", "N", "NE", "S", "SW"], rows: ["TPRL", "LLTR", "PLPT", "PRTT", "LPRR", "PPRT", "RPPL", "LPRP"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
-    { faces: ["N", "NE", "N", "E", "N", "E", "S", "E"], rows: ["TPRL", "LTPP", "PRLL", "RPLL", "TLPR", "LRRP", "PRLR", "TTPR"], opens: [1, 0, 1, 0, 0, 1, 0, 0] },
-    { faces: ["E", "W", "E", "N", "NE", "E", "SW", "N"], rows: ["RRLT", "TRTP", "TTLR", "PTLP", "LRPP", "RLRT", "LRRT", "PRTT"], opens: [1, 0, 0, 1, 0, 1, 0, 0] },
-    { faces: ["S", "N", "E", "S", "S", "E", "N", "S"], rows: ["LPRR", "TPRR", "RTRP", "LLTP", "RPRL", "RLRP", "RRLP", "TPLL"], opens: [1, 0, 1, 0, 0, 1, 0, 0] },
+    { faces: ["W", "S", "W", "SE", "N", "NE", "S", "SW"], rows: ["TPLRR", "PRTLL", "TRLPT", "TTLRP", "TRPTL", "LRTPP", "TTLPR", "RPRTL"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
+    { faces: ["N", "NE", "N", "E", "N", "E", "S", "E"], rows: ["LPTRL", "LRTPP", "LRRPT", "TLPRR", "RRPLT", "TPRLR", "TPLLR", "PTLRT"], opens: [1, 0, 1, 0, 0, 1, 0, 0] },
+    { faces: ["E", "W", "E", "N", "NE", "E", "SW", "N"], rows: ["PRTLR", "LPRTP", "PLLTR", "TRLPP", "TRLPP", "TPRRL", "TPRRL", "RLLPT"], opens: [1, 0, 0, 1, 0, 1, 0, 0] },
+    { faces: ["S", "N", "E", "S", "S", "E", "N", "S"], rows: ["RTLRP", "RRTLP", "PLRRT", "TRLLP", "PRTLL", "RPLRT", "RRLPT", "LTPRP"], opens: [1, 0, 1, 0, 0, 1, 0, 0] },
   ] },
   { roman: 'IV', crossings: [
-    { faces: ["NE", "SE", "N", "E", "N", "E", "S", "E"], rows: ["PPLT", "LPTT", "LTLR", "RLRT", "PRRT", "RRLT", "LRTR", "PLTR"], opens: [1, 0, 1, 0, 0, 1, 0, 0] },
-    { faces: ["N", "NE", "S", "SW", "W", "SE", "SW", "E"], rows: ["PLRT", "PPTL", "RPLT", "PRRL", "LRPP", "RLTT", "LTPP", "PLRP"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
-    { faces: ["SE", "S", "N", "NE", "NE", "SE", "SW", "E"], rows: ["TLRL", "TRLL", "PLTT", "PPLR", "PPRT", "RPTT", "LPTP", "PTPR"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
-    { faces: ["NW", "NE", "N", "E", "N", "E", "S", "E"], rows: ["PLPT", "PPRT", "LLRP", "TLPR", "TLPR", "PRTR", "LRRT", "RLTT"], opens: [1, 0, 1, 0, 0, 1, 0, 0] },
+    { faces: ["NE", "SE", "N", "E", "N", "E", "S", "E"], rows: ["RTPLP", "TTPLR", "TLTRP", "PLTPR", "RRTLP", "PLRRT", "LRLTP", "LRTLP"], opens: [1, 0, 1, 0, 0, 1, 0, 0] },
+    { faces: ["N", "NE", "S", "SW", "W", "SE", "SW", "E"], rows: ["PLRTT", "PPTRL", "RTPRL", "LRRPT", "LRRPT", "RLPTT", "TRPLL", "LPPRT"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
+    { faces: ["SE", "S", "N", "NE", "NE", "SE", "SW", "E"], rows: ["LTRPP", "LLTRP", "PLRTL", "LTRPP", "RPLTL", "TTRPL", "LTRLP", "RTPLT"], opens: [1, 0, 1, 0, 1, 0, 1, 0] },
+    { faces: ["NW", "NE", "N", "E", "N", "E", "S", "E"], rows: ["TPRLL", "PPLRT", "PPTLR", "LRTPL", "PTLRL", "RLTRP", "TLRTP", "PTPLR"], opens: [1, 0, 1, 0, 0, 1, 0, 0] },
   ] },
 ];
 var FACES = {
@@ -216,6 +217,7 @@ var FACES = {
   SE: { name: 'the Southeast', storm: 'A squall',      strikes: 'T',   dmg: '2d10 Thunder' },
   SW: { name: 'the Southwest', storm: 'A gale',        strikes: 'RP',  dmg: '2d10 Bludgeoning' }
 };
+var LANES = 5;
 var KINDS = { T: 'Tall', L: 'Short', R: 'Roofed', P: 'Polished' };
 var SIGN_OF = { N: ['still', 'dark'], S: ['still', 'sweat'], E: ['thunder', 'green'], W: ['thunder', 'red'],
   NE: ['cold', 'green'], NW: ['cold', 'dark'], SE: ['swell', 'sweat'], SW: ['swell', 'red'] };
@@ -238,7 +240,7 @@ var SVG = {
 };
 
 (function () {
-  var KEY = 'medir-storms-v3';
+  var KEY = 'medir-storms-v4';
   var MAX_STRIKES = 2;          // a third strike in one crossing starts the board over
   var hall = document.getElementById('hall');
   var logEl = document.getElementById('log');
@@ -263,8 +265,8 @@ var SVG = {
   function reachable() {
     var s = st();
     if (s.failed || s.done >= cr().faces.length) return [];
-    if (s.pos < 0) return [0, 1, 2, 3];
-    return [s.pos - 1, s.pos, s.pos + 1].filter(function (x) { return x >= 0 && x < 4; });
+    if (s.pos < 0) { var all = []; for (var i = 0; i < LANES; i++) all.push(i); return all; }
+    return [s.pos - 1, s.pos, s.pos + 1].filter(function (x) { return x >= 0 && x < LANES; });
   }
   var TOKEN = '<span class="tok" title="The party" aria-label="The party"></span>';
 
@@ -280,7 +282,7 @@ var SVG = {
     for (var r = 0; r < total; r++) {
       var isNext = r === s.done && !s.failed, isDone = r < s.done;
       html += '<div class="row' + (isNext ? ' next' : '') + (isDone ? ' done' : '') + (r === s.done - 1 ? ' here' : '') + '"><div class="row-num">' + (r + 1) + '</div>';
-      for (var l = 0; l < 4; l++) {
+      for (var l = 0; l < LANES; l++) {
         var k = c.rows[r][l];
         var struck = isDone && FACES[c.faces[r]].strikes.indexOf(k) >= 0;
         var canGo = isNext && reach.indexOf(l) >= 0;
