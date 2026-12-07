@@ -86,7 +86,11 @@
 
   /* ── The ledger under the hall ── */
   .ledger { display: grid; gap: 1rem; }
-  @media (min-width: 60rem) { .ledger { grid-template-columns: 18rem 1fr; align-items: start; } }
+  .top { display: grid; gap: 1.5rem; align-items: start; }
+  @media (min-width: 75rem) { .top { grid-template-columns: minmax(0, max-content) minmax(20rem, 1fr); } }
+  .act-panel .acts { flex-direction: column; align-items: stretch; }
+  .act-panel .acts .btn.quiet { align-self: flex-end; }
+  @media (min-width: 60rem) { .ledger { grid-template-columns: 18rem 1fr; align-items: end; } }
   .slab { padding: 1.1rem 1.25rem 1.2rem; background: var(--slab-fill); border: 1px solid var(--slab-edge); border-radius: var(--r-card); box-shadow: var(--slab-shadow); }
   .slab h2 { margin: 0 0 .6rem; font-family: var(--font-ui); font-size: .9375rem; font-weight: 500; color: var(--text-dim); }
   .boards { display: grid; grid-template-columns: 50px 1fr 50px; align-items: center; gap: 4px; padding: 4px; background: var(--well-fill); border-radius: calc(var(--r-ctl) + 4px); box-shadow: var(--well-shadow); }
@@ -146,19 +150,10 @@
   </header>
 
   <main class="stage">
-    <div class="hall-scroll"><div class="hall" id="hall"></div></div>
+    <div class="top">
+      <div class="hall-scroll"><div class="hall" id="hall"></div></div>
 
-    <div class="ledger">
-      <div class="slab">
-        <div class="boards" role="group" aria-label="Board">
-          <button class="step" type="button" id="prevBoard" aria-label="Previous board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
-          <span class="cur" id="cur"><span id="curNum">I</span><span class="won" aria-hidden="true"></span></span>
-          <button class="step" type="button" id="nextBoard" aria-label="Next board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
-        </div>
-        <div class="count"><div class="k">Storms</div><div class="v" id="count">0</div></div>
-      </div>
-
-      <div class="slab">
+      <div class="slab act-panel">
         <div class="sky" id="sky" aria-live="polite"></div>
         <p class="log" id="log" aria-live="polite"></p>
         <div class="acts">
@@ -169,7 +164,17 @@
       </div>
     </div>
 
-    <div class="foot"><button class="btn quiet" type="button" id="restart">Start this crossing over</button></div>
+    <div class="ledger">
+      <div class="slab">
+        <div class="boards" role="group" aria-label="Board">
+          <button class="step" type="button" id="prevBoard" aria-label="Previous board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+          <span class="cur" id="cur"><span id="curNum">I</span><span class="won" aria-hidden="true"></span></span>
+          <button class="step" type="button" id="nextBoard" aria-label="Next board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+        </div>
+        <div class="count"><div class="k">Storms</div><div class="v" id="count">0</div></div>
+      </div>
+      <div class="foot"><button class="btn quiet" type="button" id="restart">Start this crossing over</button></div>
+    </div>
   </main>
 </div>
 
