@@ -126,6 +126,7 @@
   }
   .sub-list li { font-size: 1.125rem; line-height: 1.6; }
   .sub-name { font-weight: 600; font-style: italic; color: var(--text-dim); }
+  .sub-after { margin-top: .65rem; }
   .lore p { margin: 0 0 1rem; font-size: 1.125rem; line-height: 1.7; color: var(--text-dim); }
   .lore p:last-child { margin-bottom: 0; }
 
@@ -296,8 +297,14 @@
       <div class="card-top"><div class="card-name">Boon of the Untamed Feral Flame</div><div class="card-badges"><span class="badge bt">Forgotten Nine</span></div></div>
       <div class="props" style="margin-top:12px">
         <div class="prop"><span class="prop-name">Ability Score Increase.</span> Increase your Strength, Dexterity, or Wisdom score by 1, to a maximum of 20.</div>
-        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this feat (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
-        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can enter a state of desperate ferocity that lasts for 1 minute or until you have the Incapacitated condition. When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, your current Hit Points decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum, you gain a bonus to attack rolls equal to the modifier of the ability increased by this feat, and whenever you deal damage, you deal an extra 1d6 Fire damage. Once you use this benefit, you can't do so again until 1d6 + 1 days have passed.</div>
+        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this boon (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
+        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can give yourself over to desperate ferocity for 1 minute or until you have the Incapacitated condition.
+          <ul class="sub-list">
+            <li><span class="sub-name">White Heat.</span> For the duration, you gain a bonus to attack rolls equal to the modifier of the ability increased by this boon, and whenever you deal damage, you deal an extra 1d6 Fire damage.</li>
+            <li><span class="sub-name">Dross.</span> When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, they decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum.</li>
+          </ul>
+          <div class="sub-after">Once you use this benefit, you can't use it again until 1d6 + 1 days have passed.</div>
+        </div>
       </div>
     </div>
     <!-- Blessing of Vision — t1 (Yellow) -->
@@ -403,8 +410,8 @@
       <div class="card-top"><div class="card-name">Boon of the Infinitely Boundless Pair</div><div class="card-badges"><span class="badge bt">Forgotten Nine</span></div></div>
       <div class="props" style="margin-top:12px">
         <div class="prop"><span class="prop-name">Ability Score Increase.</span> Increase your Strength, Dexterity, or Wisdom score by 1, to a maximum of 20.</div>
-        <div class="prop"><span class="prop-name">Relentless Pursuit.</span> You embody the momentum of the eternal hunt, where neither the driven predator nor the resilient prey ever truly falters. When you miss with an attack roll, you can use your Reaction to reroll and use the higher result. You can use this feature a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.</div>
-        <div class="prop"><span class="prop-name">Equilibrium's Edge.</span> You invite the vulnerability of the prey to fuel the strike of the predator. As a Bonus Action, you can enter a state of extreme focus that lasts for 1 minute or until you have the Incapacitated condition. For the duration, you have a &minus;2 penalty to your Armor Class, but you gain a +2 bonus to attack rolls and damage rolls. Once you use this feature, you can't use it again for 1d6 + 1 days.</div>
+        <div class="prop"><span class="prop-name">Relentless Pursuit.</span> When you miss with an attack roll, you can use your Reaction to reroll and use the higher result. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.</div>
+        <div class="prop"><span class="prop-name">Equilibrium's Edge.</span> As a Bonus Action, you can let the vulnerability of the prey fuel the strike of the predator for 1 minute or until you have the Incapacitated condition. For the duration, you have a &minus;2 penalty to your Armor Class and a +2 bonus to attack rolls and damage rolls. Once you use this benefit, you can't use it again until 1d6 + 1 days have passed.</div>
       </div>
     </div>
     <!-- Boon of The Oracle — t2 (Orange) -->
@@ -536,8 +543,14 @@
       <div class="card-top"><div class="card-name">Boon of the Untamed Feral Flame</div><div class="card-badges"><span class="badge bt">Forgotten Nine</span></div></div>
       <div class="props" style="margin-top:12px">
         <div class="prop"><span class="prop-name">Ability Score Increase.</span> Increase your Strength, Dexterity, or Wisdom score by 1, to a maximum of 20.</div>
-        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this feat (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
-        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can enter a state of desperate ferocity that lasts for 1 minute or until you have the Incapacitated condition. When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, your current Hit Points decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum, you gain a bonus to attack rolls equal to the modifier of the ability increased by this feat, and whenever you deal damage, you deal an extra 1d6 Fire damage. Once you use this benefit, you can't do so again until 1d6 + 1 days have passed.</div>
+        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this boon (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
+        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can give yourself over to desperate ferocity for 1 minute or until you have the Incapacitated condition.
+          <ul class="sub-list">
+            <li><span class="sub-name">White Heat.</span> For the duration, you gain a bonus to attack rolls equal to the modifier of the ability increased by this boon, and whenever you deal damage, you deal an extra 1d6 Fire damage.</li>
+            <li><span class="sub-name">Dross.</span> When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, they decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum.</li>
+          </ul>
+          <div class="sub-after">Once you use this benefit, you can't use it again until 1d6 + 1 days have passed.</div>
+        </div>
       </div>
     </div>
     <!-- Blessing of Virtue — t1 (Yellow) -->
@@ -687,8 +700,14 @@
       <div class="card-top"><div class="card-name">Boon of the Untamed Feral Flame</div><div class="card-badges"><span class="badge bt">Forgotten Nine</span></div></div>
       <div class="props" style="margin-top:12px">
         <div class="prop"><span class="prop-name">Ability Score Increase.</span> Increase your Strength, Dexterity, or Wisdom score by 1, to a maximum of 20.</div>
-        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this feat (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
-        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can enter a state of desperate ferocity that lasts for 1 minute or until you have the Incapacitated condition. When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, your current Hit Points decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum, you gain a bonus to attack rolls equal to the modifier of the ability increased by this feat, and whenever you deal damage, you deal an extra 1d6 Fire damage. Once you use this benefit, you can't do so again until 1d6 + 1 days have passed.</div>
+        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this boon (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
+        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can give yourself over to desperate ferocity for 1 minute or until you have the Incapacitated condition.
+          <ul class="sub-list">
+            <li><span class="sub-name">White Heat.</span> For the duration, you gain a bonus to attack rolls equal to the modifier of the ability increased by this boon, and whenever you deal damage, you deal an extra 1d6 Fire damage.</li>
+            <li><span class="sub-name">Dross.</span> When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, they decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum.</li>
+          </ul>
+          <div class="sub-after">Once you use this benefit, you can't use it again until 1d6 + 1 days have passed.</div>
+        </div>
       </div>
     </div>
     <!-- Blessing of Valor — t1 (Yellow) -->
@@ -902,8 +921,8 @@
       <div class="card-top"><div class="card-name">Boon of the Infinitely Boundless Pair</div><div class="card-badges"><span class="badge bt">Forgotten Nine</span></div></div>
       <div class="props" style="margin-top:12px">
         <div class="prop"><span class="prop-name">Ability Score Increase.</span> Increase your Strength, Dexterity, or Wisdom score by 1, to a maximum of 20.</div>
-        <div class="prop"><span class="prop-name">Relentless Pursuit.</span> You embody the momentum of the eternal hunt, where neither the driven predator nor the resilient prey ever truly falters. When you miss with an attack roll, you can use your Reaction to reroll and use the higher result. You can use this feature a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.</div>
-        <div class="prop"><span class="prop-name">Equilibrium's Edge.</span> You invite the vulnerability of the prey to fuel the strike of the predator. As a Bonus Action, you can enter a state of extreme focus that lasts for 1 minute or until you have the Incapacitated condition. For the duration, you have a &minus;2 penalty to your Armor Class, but you gain a +2 bonus to attack rolls and damage rolls. Once you use this feature, you can't use it again for 1d6 + 1 days.</div>
+        <div class="prop"><span class="prop-name">Relentless Pursuit.</span> When you miss with an attack roll, you can use your Reaction to reroll and use the higher result. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.</div>
+        <div class="prop"><span class="prop-name">Equilibrium's Edge.</span> As a Bonus Action, you can let the vulnerability of the prey fuel the strike of the predator for 1 minute or until you have the Incapacitated condition. For the duration, you have a &minus;2 penalty to your Armor Class and a +2 bonus to attack rolls and damage rolls. Once you use this benefit, you can't use it again until 1d6 + 1 days have passed.</div>
       </div>
     </div>
     <!-- Eyes of the Eternal Hunt — t2 (Orange) -->
@@ -1058,8 +1077,14 @@
       <div class="card-top"><div class="card-name">Boon of the Untamed Feral Flame</div><div class="card-badges"><span class="badge bt">Forgotten Nine</span></div></div>
       <div class="props" style="margin-top:12px">
         <div class="prop"><span class="prop-name">Ability Score Increase.</span> Increase your Strength, Dexterity, or Wisdom score by 1, to a maximum of 20.</div>
-        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this feat (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
-        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can enter a state of desperate ferocity that lasts for 1 minute or until you have the Incapacitated condition. When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, your current Hit Points decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum, you gain a bonus to attack rolls equal to the modifier of the ability increased by this feat, and whenever you deal damage, you deal an extra 1d6 Fire damage. Once you use this benefit, you can't do so again until 1d6 + 1 days have passed.</div>
+        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this boon (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
+        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can give yourself over to desperate ferocity for 1 minute or until you have the Incapacitated condition.
+          <ul class="sub-list">
+            <li><span class="sub-name">White Heat.</span> For the duration, you gain a bonus to attack rolls equal to the modifier of the ability increased by this boon, and whenever you deal damage, you deal an extra 1d6 Fire damage.</li>
+            <li><span class="sub-name">Dross.</span> When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, they decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum.</li>
+          </ul>
+          <div class="sub-after">Once you use this benefit, you can't use it again until 1d6 + 1 days have passed.</div>
+        </div>
       </div>
     </div>
     <!-- Blessing of Valor — t1 (Yellow) -->
@@ -1141,8 +1166,8 @@
       <div class="card-top"><div class="card-name">Boon of the Infinitely Boundless Pair</div></div>
       <div class="props" style="margin-top:12px">
         <div class="prop"><span class="prop-name">Ability Score Increase.</span> Increase your Strength, Dexterity, or Wisdom score by 1, to a maximum of 20.</div>
-        <div class="prop"><span class="prop-name">Relentless Pursuit.</span> You embody the momentum of the eternal hunt, where neither the driven predator nor the resilient prey ever truly falters. When you miss with an attack roll, you can use your Reaction to reroll and use the higher result. You can use this feature a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.</div>
-        <div class="prop"><span class="prop-name">Equilibrium's Edge.</span> You invite the vulnerability of the prey to fuel the strike of the predator. As a Bonus Action, you can enter a state of extreme focus that lasts for 1 minute or until you have the Incapacitated condition. For the duration, you have a &minus;2 penalty to your Armor Class, but you gain a +2 bonus to attack rolls and damage rolls. Once you use this feature, you can't use it again for 1d6 + 1 days.</div>
+        <div class="prop"><span class="prop-name">Relentless Pursuit.</span> When you miss with an attack roll, you can use your Reaction to reroll and use the higher result. You can use this benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.</div>
+        <div class="prop"><span class="prop-name">Equilibrium's Edge.</span> As a Bonus Action, you can let the vulnerability of the prey fuel the strike of the predator for 1 minute or until you have the Incapacitated condition. For the duration, you have a &minus;2 penalty to your Armor Class and a +2 bonus to attack rolls and damage rolls. Once you use this benefit, you can't use it again until 1d6 + 1 days have passed.</div>
       </div>
     </div>
 
@@ -1151,8 +1176,14 @@
       <div class="card-top"><div class="card-name">Boon of the Untamed Feral Flame</div></div>
       <div class="props" style="margin-top:12px">
         <div class="prop"><span class="prop-name">Ability Score Increase.</span> Increase your Strength, Dexterity, or Wisdom score by 1, to a maximum of 20.</div>
-        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this feat (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
-        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can enter a state of desperate ferocity that lasts for 1 minute or until you have the Incapacitated condition. When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, your current Hit Points decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum, you gain a bonus to attack rolls equal to the modifier of the ability increased by this feat, and whenever you deal damage, you deal an extra 1d6 Fire damage. Once you use this benefit, you can't do so again until 1d6 + 1 days have passed.</div>
+        <div class="prop"><span class="prop-name">Bloodlust.</span> When you reduce a creature to 0 Hit Points, you can make one attack with a weapon or cast a cantrip that requires an attack roll against a target within range. Doing so requires no action. You can use this benefit a number of times equal to the modifier of the ability increased by this boon (minimum of once), and you regain all expended uses when you finish a Long Rest.</div>
+        <div class="prop"><span class="prop-name">Crucible's Fury.</span> As a Bonus Action, you can give yourself over to desperate ferocity for 1 minute or until you have the Incapacitated condition.
+          <ul class="sub-list">
+            <li><span class="sub-name">White Heat.</span> For the duration, you gain a bonus to attack rolls equal to the modifier of the ability increased by this boon, and whenever you deal damage, you deal an extra 1d6 Fire damage.</li>
+            <li><span class="sub-name">Dross.</span> When you use this Bonus Action, if your current Hit Points are higher than half your Hit Point maximum, they decrease to half your Hit Point maximum. For the duration, you can't regain Hit Points above half your Hit Point maximum.</li>
+          </ul>
+          <div class="sub-after">Once you use this benefit, you can't use it again until 1d6 + 1 days have passed.</div>
+        </div>
       </div>
     </div>
 
