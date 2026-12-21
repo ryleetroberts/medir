@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090f" media="(prefers-color-scheme: dark)">
+<meta name="description" content="A magical disguise for the agents of V.E.R.U.">
+<meta name="robots" content="noindex, nofollow">
+<title>A Borrowed Face – The Mediran Chronicles</title>
+<link rel="stylesheet" href="crown.css"><script src="crown.js" defer></script>
+<script src="theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..600&family=Marcellus&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="medir.css">
+<style>
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: var(--page-w); margin: 0 auto;
+    padding: 0 var(--pad-r) calc(5rem + env(safe-area-inset-bottom)) var(--pad-l);
+  }
+
+  h2,h3,p,dl,dd { margin:0 }
+  h2,h3 { font:400 1.5rem/1.22 var(--font-display); text-wrap:balance }
+  .hint, .top, dt, .control, .status, .notice { font:400 .9375rem/1.5 var(--font-ui); color:var(--text-dim) }
+  .hint { margin:1rem 0 }
+  .roster { display:grid; gap:1rem; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .card, .option, .agent {
+    padding:1.4rem 1.5rem 1.5rem; background:var(--slab-fill); border:1px solid var(--slab-edge);
+    border-radius:var(--r-card); box-shadow:var(--slab-shadow); text-align:left;
+    transition:border-color .18s, background-color .18s;
+  }
+  .agent { display:flex; align-items:center; gap:1rem; padding:1.15rem 1.25rem }
+  .agent b { display:block; font:400 1.5rem/1.18 var(--font-display); color:var(--pc) }
+  .agent small { display:block; margin-top:.25rem; color:var(--text-dim); font-size:1.0625rem }
+  .agent .sigil { color:var(--text-ghost); margin-left:auto; width:1.1rem; height:1.1rem }
+  .agent.done .sigil { color:var(--gold) }
+  .top, .actions, .item { display:flex; gap:.8rem; align-items:center; flex-wrap:wrap }
+  .top { justify-content:space-between; margin-bottom:.75rem; font-variant-numeric:tabular-nums }
+  .pc { color:var(--pc); font-weight:500 }
+  .actions { margin-top:1.4rem }
+  .control { padding:.6rem 1rem; min-height:44px; border:1px solid var(--border-hi); border-radius:var(--r-ctl); background:var(--btn-fill); box-shadow:var(--btn-shadow) }
+  .primary { color:var(--on-gold); background:var(--gold-fill); border-color:var(--gold-edge) }
+  .plain { padding-inline:.2rem; border-color:transparent; background:none; box-shadow:none }
+  .trackline { display:flex; gap:.35rem; margin-bottom:2rem }
+  .trackline span { flex:1; height:4px; background:var(--well-fill); box-shadow:var(--well-shadow) }
+  .trackline span:first-child { flex:2 }
+  .trackline i { display:block; height:100%; background:var(--gold-line) }
+  .prompt { margin:0 0 1.5rem; font-size:clamp(1.5rem,1.13rem + 1.5vw,2rem); line-height:1.3 }
+  .options { display:grid; gap:.7rem }
+  .option { display:flex; gap:1rem; align-items:center; line-height:1.4; padding:.9rem 1.25rem }
+  .option::before { content:""; width:.55rem; height:.55rem; transform:rotate(45deg); flex:none; border:1px solid var(--line) }
+  .option.chosen { background:var(--gold-fill); border-color:var(--gold-line) }
+  .option.chosen::before { border-color:var(--gold); background:var(--gold) }
+  button:active { box-shadow:var(--btn-press) }
+  @media (hover:hover) and (pointer:fine) {
+    .option:hover,.agent:hover,.control:hover { background:var(--surface-2); border-color:var(--gold-line) }
+    .option:hover::before { border-color:var(--gold-line) }
+    .plain:hover { color:var(--text); background:none; border-color:transparent }
+  }
+  .card + .card { margin-top:1rem }
+  .card h2 { color:var(--pc); font-size:clamp(1.625rem,1.15rem + 1.7vw,2.375rem) }
+  .card p { margin-top:.65rem }
+  .flavor { color:var(--text-dim); font-size:1.125rem; font-style:italic }
+  dl { margin:1rem 0; border-block:1px solid var(--border); padding:1rem 0; display:grid; grid-template-columns:8rem 1fr; gap:.6rem 1rem; line-height:1.45 }
+  dt { padding-top:.17rem }
+  .item .sigil { width:2.4rem; height:2.4rem; color:var(--gold) }
+  .notice { margin-top:1rem; color:var(--maroon) }
+  .status { margin-top:1rem }
+  .status a { color:var(--gold); overflow-wrap:anywhere }
+  main:focus { outline:none }
+  .appear { animation:arrive .22s ease-out both }
+  @keyframes arrive { from { opacity:0; transform:translateY(4px) } }
+  @media(max-width:36rem) {
+    .roster { grid-template-columns:1fr; gap:.55rem }
+    .agent { padding:.85rem 1rem }
+    .agent b { font-size:1.3rem }
+    .agent small { font-size:1rem; margin:0 }
+    .card { padding:1.15rem }
+    .option { padding:.85rem 1rem }
+    dl { grid-template-columns:1fr; gap:0 }
+    dd+dt { margin-top:.7rem }
+    .trackline { margin-bottom:1.4rem }
+    .actions { gap:.55rem }
+  }
+  @media print {
+    .actions, .status, .notice, .page-head { display:none }
+    .card { break-inside:avoid; border-color:#aaa; background:white; padding:1rem }
+    body .wrap * { color:black }
+    main { font-size:12pt }
+  }
+</style>
+</head>
+<body style="--page-w:52rem">
+<nav class="medir-bar" aria-label="Site">
+  <a class="medir-home" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>The Mediran Chronicles</a>
+  <button class="medir-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track" aria-hidden="true"><span class="knob"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></span></button>
+</nav>
+<div class="wrap">
+
+  <header class="page-head">
+    <div class="page-mark"><svg class="sigil" viewBox="0 0 24 24" role="img" aria-label="The Seeker: Secrets, Curiosity, Shadows"><title>The Seeker: Secrets, Curiosity, Shadows</title><circle cx="7.4" cy="12" r="4.2"/><circle cx="7.4" cy="12" r="1.5"/><path d="M11.6 12h9.4M18.4 12v3.6M15.8 12v2.6"/></svg></div>
+    <h1 class="page-title">A Borrowed Face</h1>
+    <p class="page-sub" id="intro">The jeweler turns a little mirror facedown on the counter. “I’ll need you to sit very still. Your reflection has a few errands to run.”</p>
+  </header>
+  <main tabindex="-1"><noscript>Enable JavaScript to take the quiz and save your disguise.</noscript></main>
+  <p role="alert" class="notice"></p>
+</div>
+<script>
+(() => {
+'use strict';
+const party = {
+  atticus: {name:'Atticus Goldfinch III', folk:'Aarakocra', omit:['Ear cuff','Hairpin'], flight:'You retain your Fly Speed while disguised.'},
+  evessa: {name:'Evessa Vale', folk:'Aasimar', omit:[], flight:'You can still use your wings to fly, with their usual limits.'},
+  fizz: {name:'Fizzwick Thistlewood', folk:'Gnome', omit:[]},
+  jet: {name:'Jet Marvels', folk:'Tiefling', omit:[]},
+  otho: {name:'Otho Skelmourn', folk:'Human', omit:[]},
+  raiten: {name:'Raiten of Shizuka-Na', folk:'Dragonborn', omit:['Ear cuff','Hairpin']}
+};
+const questions = [
+  ['Your reflection slips out into the street. Where do you catch sight of it first?',
+    'In the bright belly of a soup ladle', 'In a puddle full of stars', 'In the blade of a barber’s razor', 'In a carriage window, waving'],
+  ['Someone calls out a name you’ve never heard. Why do you turn?',
+    'It was a warning.', 'I know that laugh.', 'It’s a beautiful name.', 'They whispered it right into my ear.'],
+  ['A door stands ajar in a high garden wall. What comes through it?',
+    'The smell of pears ripening in the sun', 'A hare with a blue ribbon round its neck', 'A snatch of music, played very badly', 'A long stripe of winter light'],
+  ['Which would you rather find in your pocket?',
+    'A key still warm from the lock', 'A letter in my own hand, dated tomorrow', 'Two tickets to the Reveler’s feast', 'A little salt wrapped in black silk'],
+  ['You pass a house you know by heart. Which part did you come back to see?',
+    'The notch I cut in the gate when I could just reach it', 'The window I used to climb out of', 'The tree we planted in the yard', 'The step worn hollow in the middle', 'The light in the kitchen'],
+  ['If you could carry one thing away from that house, what would it be?',
+    'A curtain lifting in the breeze', 'The spring in the latch', 'A bowl that fits between my palms', 'A loaf still warm from the oven', 'The whole kitchen table'],
+  ['The dyer hangs five lengths of cloth across the lane. Which do you duck under?',
+    'Cream with a border of bees', 'The red of a cut plum', 'Ink blue, still dripping', 'Green shot through with gold', 'The color of rain on slate'],
+  ['On the far side, a child is staring at you. What do you do?',
+    'Wink', 'Stare back until one of us laughs', 'Look behind me', 'Put a finger to my lips', 'Cross my eyes'],
+  ['The child offers to draw your portrait for a copper. What do you hand over?',
+    'A thumb of charcoal', 'A stick of red chalk', 'A brush with only three hairs left', 'A quill much too big for that little hand'],
+  ['A street musician has forgotten how the tune goes. How do you help?',
+    'Hum the low part', 'Whistle the missing notes', 'Sing the words as I remember them', 'Tap out the beat on a shutter'],
+  ['Which sound would wake you from a deep sleep?',
+    'A halyard knocking against a mast', 'A hammer striking cold iron', 'The crack of a twig beside the road', 'Carriage wheels on cobbles', 'A wind chime that’s lost a bell', 'A gem rolling across a glass counter'],
+  ['The lamps are going out one by one. How do you find your way back?',
+    'Keep just ahead of the dark', 'Follow the gutter by the sound of the water', 'Walk down the very middle of the street', 'Take the long way, past the bakery', 'Match my steps to the last song I heard'],
+
+  ['Back in the shop, the jeweler lays out four scraps of paper. Which one do you unfold?',
+    'A promise made in private', 'A sketch of a bird in flight', 'A map with the roads rubbed out', 'A bill for a wedding suit'],
+  ['Where did the writer hide the paper?', 'Close against the skin', 'In the lining of a coat'],
+  ['The jeweler shakes a little box. What does it sound like?',
+    'Two coins dancing together', 'A solitary bell', 'A spoon stirring tea', 'The click of a lock'],
+  ['By what light would you have her work?', 'The last of the sun', 'The first of the moon'],
+  ['“There’s room for one small thing,” she says. What do you give her?',
+    'A feather from the doorstep', 'A seed from the garden', 'A drop of water from the street', 'A loose thread from my sleeve'],
+  ['The jeweler turns the mirror over. Which of you smiles first?', 'I do.', 'My reflection does.']
+];
+const accessoryStart = questions.length - 6;
+const people = ['Human','Half-Elf','Elf','Dwarf','Halfling','Gnome','Tabaxi','Tiefling'];
+// Each of the first four choices favors two peoples. The pairings change
+// with each prompt. Break ties with the answers, never a new dice roll.
+const affinities = [
+  [[3,4],[1,2],[5,7],[0,6]],
+  [[0,3],[4,5],[2,6],[1,7]],
+  [[2,4],[5,6],[0,1],[3,7]],
+  [[3,5],[1,6],[0,4],[2,7]]
+];
+function lineage(pc, a) {
+  const scores = people.map(() => 0);
+  affinities.forEach((row,i) => row[a[i]].forEach(k => scores[k]++));
+  const own = people.indexOf(pc.folk);
+  if (own >= 0) scores[own] = -1;
+  const finalists = people.filter((_,i) => scores[i] === Math.max(...scores));
+  return finalists[(a[5] + 3*a[6] + 7*a[8] + a[11]) % finalists.length];
+}
+const ages = ['Barely grown','In your prime','Middle-aged','Graying','Old'];
+const builds = ['Slight','Wiry','Average','Stout','Broad'];
+// Frames are relative to the chosen people, in the order of builds above.
+const frames = {
+  Human:['narrow shoulders and fine wrists','lean arms roped with muscle','an even frame of middling height','a deep belly and solid legs','a wide back and heavy shoulders'],
+  'Half-Elf':['a fine frame with long, slender hands','a trim waist and sinewy shoulders','an even balance of shoulder and hip','a full middle on sturdy legs','long arms and a wide span of shoulder'],
+  Elf:['willowy even for an Elf','long limbs with sharply defined muscles','a slender, long-legged frame','a soft waist and strong thighs','a long torso with unusually square shoulders'],
+  Dwarf:['a compact frame with slender forearms','a lean waist and corded forearms','short legs and a deep chest','a round belly above thick calves','a great span of shoulder over short, powerful legs'],
+  Halfling:['a small, fine-boned frame','springy legs and narrow hips','a compact frame and a round face','a low, round belly and plump cheeks','a wide chest and surprisingly large hands'],
+  Gnome:['a tiny frame and delicate fingers','slim limbs and taut forearms','a small, neat frame with knobby elbows','a little barrel of a belly on short legs','square shoulders and thick wrists for a Gnome'],
+  Tabaxi:['a narrow rib cage beneath the fur','a lean flank and powerful calves','a supple frame with long legs','a rounded belly and solid haunches','a heavy chest and large, padded hands'],
+  Tiefling:['a fine neck and delicate shoulders','a lean torso and whipcord arms','an even frame of middling height','a full waist and powerful hips','a thick neck and wide shoulders']
+};
+const coloring = {
+  Human:['Freckled ivory skin and loose flaxen curls','Warm brown skin and thick auburn waves','Deep brown skin and black hair in close coils','Olive skin and honey-brown hair in a long plait','Cool beige skin and straight ash-brown hair'],
+  'Half-Elf':['Pale gold skin and fine sandy hair tucked behind tapered ears','Russet skin and dark red curls','Umber skin and glossy black waves','Golden-brown skin and a sweep of chestnut hair','Fair pink skin and hair the color of wet sand'],
+  Elf:['Almond skin and pale hair fine as spun silk','Copper skin and a fall of cinnamon hair','Deep bronze skin and blue-black hair worn loose','Brown skin and sleek hair the color of ripe wheat','Cool brown skin and dark hair in fine braids'],
+  Dwarf:['Ruddy skin and thick straw-colored braids','Bronzed skin and dense rust-red curls','Dark brown skin and black hair braided at the temples','Tan skin and coarse walnut-brown hair','Rosy beige skin and thick, dark blond waves'],
+  Halfling:['Peach skin and a tumble of butter-yellow curls','Cinnamon skin and soft red ringlets','Dark umber skin and short black twists','Brown skin dotted with freckles and hazel-brown curls','Fair skin and soft, mousy hair with a stubborn cowlick'],
+  Gnome:['Creamy skin and fine, flyaway blond hair','Rose-brown skin and a copper mop of curls','Deep brown skin and black hair that grows straight up','Sun-browned skin and a shock of tawny hair','Pale freckled skin and unruly brown waves'],
+  Tabaxi:['Pale gold fur with black spots and dark lines from eyes to muzzle','Russet fur striped in black, with a white chin and throat','Black fur with rosettes that show in the sun','Golden fur with large, dark rosettes enclosing smaller spots','Smoke-gray fur with close black rosettes and a ringed tail'],
+  Tiefling:['Buff skin, wheat-blond hair and short ivory horns curving back','Brick-red skin, auburn hair and black horns curling close to the head','Indigo skin, blue-black hair and swept-back charcoal horns','Ochre skin, brown curls and ridged horns the color of old oak','Mauve skin, dark plum hair and smooth, pale horns that turn up at the tips']
+};
+const eyes = ['Heavy-lidded','Wide-set','Deep-set','Watchful','Laughing'];
+const eyeColors = ['gray','brown','green','amber','hazel','blue'];
+const pitch = ['a low, resonant voice','a high, clear voice','a warm voice in the middle register','a low, reedy voice'];
+const accents = ['the lilt of the Selmarian docks','a clipped Ironholt accent','a soft Thornmarch drawl','the careful vowels of Westerhold','a light Kazeyama accent','a lilting Garnellian accent'];
+const walk = [
+  'You lean forward and take quick, purposeful steps.',
+  'You place your feet so softly that people start when you speak.',
+  'You walk chin up, elbows out, expecting the crowd to part.',
+  'You amble, hands clasped behind your back, pausing at every shop window.',
+  'There’s a small skip in your step whenever you turn a corner.'
+];
+// A bystander's one lasting impression. The tool and the child's
+// expression determine which detail made it into the portrait.
+const witnesses = [
+  ['“Broke that nose twice, I’d wager. Once each way.”','“One eyebrow went up in the middle, like a little roof.”','“There was a nick in the left ear. Just a little V.”'],
+  ['“A burn across the back of the right hand. I saw it when the coin changed hands.”','“A little red mark under the left eye, the shape of a pear.”','“A pale seam ran from the corner of the mouth down to the chin.”'],
+  ['“Beautiful hands. I remember thinking how much I’d like to paint them.”','“The longest lashes I’ve ever seen. They touched the cheeks.”','“One white streak of hair, just above the ear.”'],
+  ['“There was a gap between the front teeth. You could see it when they smiled.”','“One dimple, on the right. Deep enough to hide a pea in.”','“One front tooth was capped in gold.”']
+];
+const forms = [['Ring','Pendant'],['Ear cuff','Hairpin'],['Bracelet','Belt buckle'],['Brooch','Coat button']];
+const metals = [['Rose gold','Sterling silver'],['Bell bronze','Pewter'],['Polished brass','White gold'],['Hammered copper','Blued Ironholt steel']];
+const marks = [
+  ['A swallow in flight is cut into the metal.','A tiny feather curls around the edge.'],
+  ['A pear blossom opens around a fleck of amber.','A single leaf is picked out in green enamel.'],
+  ['Three ripples circle a bead of blue glass.','A crescent moon dips beneath a finely engraved wave.'],
+  ['Two strands of wire meet in a lover’s knot.','A line of tiny stitches runs along one edge.']
+];
+const drawings = {
+  Ring:'<circle cx="12" cy="14" r="7.5"/><circle cx="12" cy="14" r="5.4"/><path d="m8 5 2-3h4l2 3-4 3zM8 5h8"/>',
+  Pendant:'<path d="m4 2 8 8 8-8M12 10l5 5-5 7-5-7zM12 13v6"/>',
+  'Ear cuff':'<path d="M18 6C12-2 3 4 3 12s9 14 15 6l-3-3c-4 4-8 1-8-3s4-7 8-3zM3 10l4 1m-4 3 4-1"/>',
+  Hairpin:'<path d="m3 21 11-13 2 2zM14 8c-3-6 2-7 3-4 5-2 5 3 3 4 0 3-3 4-4 2zM16 8l2-2"/>',
+  Bracelet:'<ellipse cx="12" cy="10" rx="10" ry="5"/><path d="M2 10v4a10 5 0 0 0 20 0v-4M7 14.4v4M17 14.4v4m-7-1.5 2-1.8 2 1.8-2 2z"/>',
+  'Belt buckle':'<rect x="2" y="5" width="20" height="14" rx="3"/><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 5v14m0-7h14"/>',
+  Brooch:'<path d="m12 2 3 6 7 4-7 4-3 6-3-6-7-4 7-4zM4 20l6-6m4-4 6-6"/><circle cx="12" cy="12" r="3"/>',
+  'Coat button':'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>'
+};
+function portrait(id, a) {
+  const pc = party[id], folk = lineage(pc,a), age = a[4], build = a[5];
+  const eligible = forms.flat().filter(f => !pc.omit.includes(f));
+  // The bird sketch picks a brooch or a pendant for a wearer without
+  // hair or an outer ear. All other keepsakes have the same associations.
+  const choice = forms[a[12]][a[13]];
+  const form = eligible.includes(choice) ? choice : ['Pendant','Brooch'][a[13]];
+  const metal = metals[a[14]][a[15]];
+  const side = form === 'Ear cuff' && id === 'evessa' ? ' It fits your left ear.' : '';
+  const tuft = form === 'Hairpin' && folk === 'Tabaxi' ? ' A long tuft at the crown holds the pin.' : '';
+  const texture = folk === 'Tabaxi' ? 'fur' : 'hair';
+  const silver = age === 3 ? ' Silver threads through the '+texture+' at your temples.' :
+                 age === 4 ? ' Your '+texture+' is mostly white around the face.' : '';
+  let feature = witnesses[a[8]][(a[7]+a[2])%3];
+  if (age >= 3) feature = feature.replace('One white streak of hair, just above the ear.', 'There was a little star tattooed just behind the ear.');
+  if (folk === 'Tabaxi') feature = feature.replace('eyebrow','brow').replace('of hair','of fur');
+  return {
+    folk, age:ages[age], build:builds[build]+' for a'+(folk==='Elf'?'n ':' ')+folk+', with '+frames[folk][build]+'.',
+    appearance:coloring[folk][a[6]]+'.'+silver+tuft,
+    eyes:eyes[a[7]]+' '+eyeColors[(a[0]+a[3]+a[10])%eyeColors.length]+' eyes.',
+    voice:'You speak in '+pitch[a[9]]+' with '+accents[a[10]]+'.',
+    walk:walk[a[11]], feature, form, metal, mark:marks[a[16]][a[17]]+side
+  };
+}
+
+const main = document.querySelector('main');
+const intro = document.querySelector('#intro');
+const notice = document.querySelector('.notice');
+const ids = Object.keys(party);
+const cap = s => s[0].toUpperCase()+s.slice(1);
+const icon = path => '<svg class="sigil" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+const arrow = icon('<path d="m9 5 7 7-7 7"/>');
+const check = icon('<path d="m4 12 5 5L20 6"/>');
+const change = '<button class="control plain" data-home>All characters</button>';
+let db, current, busy = false, readonly = false;
+let channel;
+try { channel = new BroadcastChannel('medir-faces'); } catch { /* IndexedDB still serializes writes. */ }
+
+// Serial read/write transactions prevent stale tabs from changing answers
+// or overwriting the first completed disguise on this device.
+function records(id, advance) {
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction('faces', advance ? 'readwrite' : 'readonly');
+    const store = tx.objectStore('faces');
+    const request = id ? store.get(id) : store.getAll();
+    let value, changed = false;
+    request.onsuccess = () => {
+      value = request.result || {id, answers:[]};
+      if (advance && !value.result && value.answers.length === advance.step) {
+        if (advance.step === questions.length) value.result = portrait(id,value.answers);
+        else value.answers.push(advance.answer);
+        store.put(value);
+        changed = true;
+      }
+    };
+    tx.oncomplete = () => {
+      if (changed) channel?.postMessage(id);
+      resolve(value);
+    };
+    tx.onabort = () => reject(tx.error);
+  });
+}
+function render(html, id, focus = true) {
+  current = id;
+  intro.hidden = !!id;
+  main.style.setProperty('--pc',id ? 'var(--c-'+id+')' : 'var(--gold)');
+  main.innerHTML = '<div class="appear">'+html+'</div>';
+  notice.textContent = '';
+  if (focus) {
+    main.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function roster(list,focus) {
+  const entries = ids.map(id => {
+    const saved = list.find(row => row.id === id);
+    const state = saved?.result ? 'View disguise' : saved ? 'Continue · '+saved.answers.length+' of '+questions.length : party[id].folk;
+    return '<button class="agent'+(saved?.result?' done':'')+'" data-id="'+id+'" style="--pc:var(--c-'+id+')"><span><b>'+cap(id)+'</b><small>'+state+'</small></span>'+(saved?.result?check:arrow)+'</button>';
+  });
+  render('<h2>Who sits for the jeweler?</h2><p class="hint">18 questions · One disguise per character in this browser</p><div class="roster">'+entries.join('')+'</div>',null,focus);
+}
+function sitting(id) {
+  render('<div class="card"><h2>'+party[id].name+'</h2><p>Answer as '+cap(id)+'. Go with the first thing that calls to you.</p><p>Each answer is saved as you choose it. You can pause and return in this browser. Once you put on the piece, the face is yours for good.</p><div class="actions"><button class="control primary" data-begin>Begin</button>'+change+'</div></div>',id);
+}
+function show({id,answers,result}) {
+  if (result) return reveal(id,answers,result);
+  const i = answers.length, q = questions[i];
+  const phase = i < accessoryStart ? 'The reflection' : 'The accessory';
+  const bar = '<div class="top"><span class="pc">'+cap(id)+'</span><span>'+phase+' · '+Math.min(i+1,questions.length)+' of '+questions.length+'</span></div>'+
+    '<div class="trackline" aria-hidden="true"><span><i style="width:'+Math.min(100,i/accessoryStart*100)+'%"></i></span><span><i style="width:'+Math.max(0,(i-accessoryStart)/6*100)+'%"></i></span></div>';
+  if (!q) {
+    render(bar+'<div class="card"><h2>The jeweler holds out her hand.</h2><p>“There you are. You may take it off as often as you like. Put it on again and you’ll see the very same face.”</p><p class="hint">This seals '+cap(id)+'’s disguise. There are no retakes.</p><div class="actions"><button class="control primary" data-step="'+i+'">Put it on</button>'+change+'</div></div>',id);
+    return;
+  }
+  const options = q.slice(1).map((s,n)=>'<button class="option" data-step="'+i+'" data-answer="'+n+'">'+s+'</button>').join('');
+  render(bar+'<h2 class="prompt">'+q[0]+'</h2><div class="options">'+options+'</div><div class="actions">'+change+'</div>',id);
+}
+function reveal(id,answers,r) {
+  const pc = party[id];
+  const fields = [
+    ['Build',r.build], [r.folk==='Tabaxi'?'Coat':r.folk==='Tiefling'?'Skin, hair & horns':'Skin & hair',r.appearance],
+    ['Eyes',r.eyes], ['Voice',r.voice], ['Carriage',r.walk]
+  ];
+  const lines = fields.map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
+  const title = r.metal+' '+r.form.toLowerCase();
+  const magic = 'While you wear it, you become the person in the mirror. Your voice, scent and even the feel of your skin change. Someone who knows you well could take your hand and never know. Remove it to return to yourself. Each time you put it on, the same disguise returns.'+(pc.flight?' '+pc.flight:'');
+  render('<article class="card"><div class="top"><span class="pc">'+pc.name+'</span><span class="badge bd">'+r.age+'</span></div><h2>'+r.folk+'</h2>'+
+    '<dl>'+lines+'</dl><h3>What the witness remembers</h3><p class="flavor">'+r.feature+'</p></article>'+
+    '<article class="card"><div class="item">'+icon(drawings[r.form])+'<h3>'+title+'</h3></div><p class="flavor">'+r.mark+'</p><p>'+magic+'</p></article>'+
+    '<div class="actions"><button class="control primary" data-copy>Copy result link</button><button class="control" data-print>Print</button>'+(readonly?'':change)+'</div>'+
+    '<p class="status" role="status">Keep this link to view the same disguise on another device.</p>',id);
+  const link = new URL(location.href);
+  link.hash = 'face1-'+id+'-'+answers.join('');
+  main.querySelector('[data-copy]').onclick = async () => {
+    const status = main.querySelector('.status');
+    try {
+      await navigator.clipboard.writeText(link.href);
+      status.textContent = 'Copied. Anyone with the link can view this disguise.';
+    } catch {
+      const a = document.createElement('a');
+      a.href = link.href; a.textContent = 'Link to this disguise';
+      status.replaceChildren(a,' · Hold or right-click to copy.');
+    }
+  };
+  main.querySelector('[data-print]').onclick = () => window.print();
+}
+function failure() {
+  notice.textContent = 'This browser couldn’t access the saved answers. Allow site storage and reload to continue. No new disguise was issued.';
+}
+async function refresh(focus = true) {
+  if (busy || readonly || !db) return;
+  busy = true;
+  try {
+    if (current) {
+      const record = await records(current);
+      if (record.answers.length) show(record);
+      else sitting(current);
+    } else roster(await records(),focus);
+  } catch { failure(); }
+  finally { busy = false; }
+}
+main.addEventListener('click',async event=>{
+  const btn = event.target.closest('button');
+  if (!btn || busy || readonly) return;
+  const data = btn.dataset;
+  if ('home' in data || data.id) {
+    current = data.id || null;
+    return refresh();
+  }
+  if (!('step' in data || 'begin' in data)) return;
+  busy = true;
+  try {
+    if ('begin' in data) show(await records(current));
+    else {
+      btn.classList.add('chosen');
+      const [record] = await Promise.all([
+        records(current,{step:Number(data.step),answer:Number(data.answer)}),
+        new Promise(resolve=>setTimeout(resolve,260))
+      ]);
+      show(record);
+    }
+  } catch { btn.classList.remove('chosen'); failure(); }
+  finally { busy = false; }
+});
+function start() {
+  if (location.hash.startsWith('#face')) {
+    readonly = true;
+    const [,id,code] = /^#face1-([a-z]+)-(\d+)$/.exec(location.hash) || [];
+    if (!ids.includes(id) || code.length !== questions.length || [...code].some((n,i)=>Number(n)>=questions[i].length-1)) {
+      intro.hidden = true;
+      notice.textContent = 'This result link is incomplete. Ask the wearer for the full link.';
+      return;
+    }
+    const answers = [...code].map(Number);
+    return reveal(id,answers,portrait(id,answers));
+  }
+  try {
+    const open = indexedDB.open('medir-disguises',1);
+    open.onupgradeneeded = () => open.result.createObjectStore('faces',{keyPath:'id'});
+    open.onerror = open.onblocked = failure;
+    open.onsuccess = () => {
+      db = open.result;
+      db.onversionchange = () => { db.close(); failure(); };
+      refresh(false);
+    };
+  } catch { failure(); }
+}
+if (channel) channel.onmessage = e => { if (!current || current===e.data) refresh(false); };
+window.addEventListener('pageshow', e=>{ if (e.persisted) refresh(false); });
+window.addEventListener('hashchange',()=>location.reload());
+start();
+})();
+</script>
+</body>
+</html>
