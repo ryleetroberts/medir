@@ -46,7 +46,7 @@
   .plain { padding-inline:.2rem; border-color:transparent; background:none; box-shadow:none }
   .trackline { display:flex; gap:.35rem; margin-bottom:2rem }
   .trackline span { flex:1; height:4px; background:var(--well-fill); box-shadow:var(--well-shadow) }
-  .trackline span:first-child { flex:2 }
+
   .trackline i { display:block; height:100%; background:var(--gold-line) }
   .prompt { margin:0 0 1.5rem; font-size:clamp(1.5rem,1.13rem + 1.5vw,2rem); line-height:1.3 }
   .options { display:grid; gap:.7rem }
@@ -85,7 +85,30 @@
     .trackline { margin-bottom:1.4rem }
     .actions { gap:.55rem }
   }
+  fieldset { border:0; padding:0; margin:1.5rem 0 0; min-inline-size:0 }
+  legend { padding:0; font:400 1.28rem/1.3 var(--font-display); margin-bottom:1rem }
+  .sex { grid-template-columns:1fr 1fr }
+  .sex .option { justify-content:center }
+  .aside { color:var(--text-dim); font-style:italic; margin-bottom:1.25rem }
+  .item h3 { flex:1; min-width:0 }
+  .card strong { color:var(--pc); font-weight:600 }
+  @media(max-width:36rem) {
+    .page-head:has(#intro[hidden]) { margin-block:1.6rem 1.4rem }
+    .page-head:has(#intro[hidden]) .page-mark { display:none }
+    .top { gap:.25rem .5rem; font-size:.84rem }
+    .prompt { margin-bottom:1.1rem }
+    .options { gap:.55rem }
+    .option { padding:.72rem .95rem }
+    .actions { margin-top:1rem }
+  }
+  @media(max-width:21rem) { .sex { grid-template-columns:1fr } }
   @media print {
+    .wrap dl { grid-template-columns:7.5rem 1fr; gap:.25rem .65rem }
+    dd+dt { margin-top:0 }
+    .wrap .card { padding:.6rem 1rem; line-height:1.25 }
+    .wrap .card h2 { font-size:1.55rem }
+    .wrap .flavor { font-size:1rem }
+    .wrap .card dt { padding:0; font-size:.8rem }
     .actions, .status, .notice, .page-head { display:none }
     .card { break-inside:avoid; border-color:#aaa; background:white; padding:1rem }
     body .wrap * { color:black }
@@ -119,6 +142,369 @@ const party = {
   otho: {name:'Otho Skelmourn', folk:'Human', omit:[]},
   raiten: {name:'Raiten of Shizuka-Na', folk:'Dragonborn', omit:['Ear cuff','Hairpin']}
 };
+// Edition 2. IDs are one-based in the scoring tables to match the DM's question list.
+// Keep the order of answers stable. Existing read-only links encode these positions.
+const questions = [
+  ['You look into a mirror. Your reflection does something you don’t. What?', 'Smiles', 'Blinks', 'Waves', 'Turns away'],
+  ['Which would you rather find in your pocket?', 'A key', 'A letter', 'A coin', 'A ticket'],
+  ['Sunlight through…', 'Water', 'Glass', 'Clouds', 'Leaves'],
+  ['What would give you away?', 'My walk', 'My laugh', 'My handwriting', 'My voice'],
+  ['Which sound would you follow?', 'Whistling', 'Footsteps', 'Laughter', 'A bell', 'Humming'],
+  ['Choose a word.', 'Perhaps', 'Again', 'Elsewhere', 'Almost', 'Still'],
+  ['Barefoot on…', 'Grass', 'Sand', 'Stone', 'Moss', 'Wood'],
+  ['You have an entire theater to yourself. Where do you sit?', 'The front row', 'The back row', 'The balcony', 'A private box', 'The stage'],
+  ['Which scent do you prefer?', 'Rain', 'Beeswax', 'Ink', 'Orange peel', 'Smoke'],
+  ['Which would you most like to see from above?', 'A city', 'A storm', 'A labyrinth', 'A procession', 'The sea'],
+  ['You’re attending a masquerade. Which mask do you choose?', 'The Hare', 'The Moth', 'The Swan', 'The Fox', 'The Owl', 'The Stag'],
+  ['Would you rather see…', 'What’s hidden', 'What’s missing'],
+  ['Someone has drawn a symbol beside your name. Which is it?', 'A circle', 'A cross', 'A spiral', 'A star', 'A triangle', 'A line'],
+  ['Which would be worse?', 'To be forgotten', 'To be remembered incorrectly'],
+  ['Which word do you most enjoy saying aloud?', 'Velvet', 'Thistle', 'Murmur', 'Ripple', 'Briar', 'Cinder'],
+  ['You’re learning a new language. What do you ask to be taught first?', 'A greeting', 'A curse', 'A compliment', 'A prayer', 'A joke', 'A song'],
+  ['Where would you hide a secret?', 'In a book', 'Beneath a floorboard', 'At the bottom of a well', 'In plain sight'],
+  ['Which would you rather have?', 'A secret passage', 'A secret room'],
+  ['A good luck charm ought to be…', 'Found', 'Given', 'Made', 'Stolen'],
+  ['Salt or honey?', 'Salt', 'Honey'],
+  ['A single thread hangs loose from a tapestry. What do you do?', 'Pull it', 'Cut it', 'Tuck it away', 'Leave it'],
+  ['The jeweler turns the mirror toward you. Which of you smiles first?', 'I do.', 'My reflection does.']
+];
+const accessoryStart = 16;
+const people = ['Human','Half-Elf','Elf','Dwarf','Halfling','Gnome','Tabaxi','Tiefling'];
+const ages = ['Barely grown','Prime','Middle-aged','Graying','Old'];
+const builds = ['Slight','Lean','Average','Stout','Broad'];
+const forms = ['Ring','Ear cuff','Brooch','Pendant','Bracelet','Belt buckle','Hairpin','Coat button'];
+const metals = ['Rose gold','Sterling silver','Bell bronze','Pewter','Polished brass','White gold','Hammered copper','Blued Ironholt steel'];
+const marks = [
+  'Two fine lines twist together in a lover’s knot.',
+  'A single leaf is picked out in green enamel.',
+  'A crescent moon dips beneath an engraved wave.',
+  'A tiny swallow is engraved in flight.',
+  'A pear blossom opens around a fleck of amber.',
+  'A line of tiny stitches runs along one edge.',
+  'Three ripples surround a bead of blue glass.',
+  'A single feather curls around the edge.'
+];
+
+// A pair awards +2 to the first index and +1 to the second. Group votes
+// can give the same weight to several candidates. A support vote is +1.
+const pair = (q, ...votes) => [q, votes.map(([p,s])=>[[p],[s]])];
+const group = (q, ...votes) => [q, votes];
+const support = (q, ...votes) => [q, votes.map(v=>[[],v])];
+
+// Evaluate the combinations for ONE trait at a time. Only eligible joint
+// winners can enter the tie pass. Fill the least represented results first,
+// rerouting a prior tie if necessary. No rerolls and no unrelated answers.
+function scale(size, rows, exclude=[], target=null) {
+  const pool = Array.from({length:size},(_,k)=>k).filter(k=>!exclude.includes(k));
+  const total = rows.reduce((n,[,opts])=>n*opts.length,1);
+  const picks = new Array(total);
+  const assigned = Array.from({length:size},()=>[]);
+  const ties = [];
+  for (let code=0;code<total;code++) {
+    let n=code;
+    const points=Array(size).fill(0), direct=Array(size).fill(0);
+    for (const [,opts] of rows) {
+      const [hi,lo] = opts[n%opts.length];
+      n = Math.floor(n/opts.length);
+      for (const k of hi) { points[k]+=2; direct[k]++; }
+      for (const k of lo) points[k]++;
+    }
+    const best=Math.max(...pool.map(k=>points[k]));
+    let winners=pool.filter(k=>points[k]===best);
+    if (target) {
+      const most=Math.max(...winners.map(k=>direct[k]));
+      winners=winners.filter(k=>direct[k]===most);
+    }
+    const entry={code,winners};
+    if (winners.length===1) assigned[winners[0]].push(entry);
+    else ties.push(entry);
+  }
+  function place(entry,seen) {
+    const options=entry.winners.filter(k=>!seen.has(k))
+      .sort((a,b)=>assigned[a].length-assigned[b].length);
+    for (const k of options) {
+      if (assigned[k].length < (target?.[k] ?? Math.ceil(total/pool.length))) {
+        assigned[k].push(entry);
+        return true;
+      }
+    }
+    for (const k of options) {
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const j=assigned[k].findIndex(old=>old.winners.length>1 && place(old,seen));
+      if (j!==-1) { assigned[k][j]=entry; return true; }
+    }
+    return false;
+  }
+  for (const entry of ties.sort((a,b)=>a.winners.length-b.winners.length)) {
+    if (!place(entry,new Set())) {
+      const fewest=entry.winners.reduce((x,y)=>assigned[x].length<=assigned[y].length?x:y);
+      assigned[fewest].push(entry);
+    }
+  }
+  assigned.forEach((entries,k)=>entries.forEach(({code})=>{ picks[code]=k; }));
+  return answers=>picks[rows.reduceRight((n,[q,opts])=>n*opts.length+answers[q-1],0)];
+}
+const speciesRows = [
+  pair(1,[3,4],[5,7],[2,1],[6,0]),
+  pair(2,[0,3],[1,6],[4,5],[7,2]),
+  pair(3,[0,1],[2,6],[3,5],[7,4]),
+  pair(4,[1,7],[5,2],[6,3],[4,0])
+];
+const allSpecies=scale(8,speciesRows,[],Array(8).fill(32));
+const restricted={
+  Gnome:scale(8,speciesRows,[5],[36,37,36,36,37,0,37,37]),
+  Tiefling:scale(8,speciesRows,[7],[36,37,36,36,37,37,37,0]),
+  Human:scale(8,speciesRows,[0],[0,37,36,36,37,37,36,37])
+};
+const ageOf=scale(5,[
+  pair(5,[3,0],[1,4],[2,1],[0,2],[4,3]),
+  pair(6,[2,3],[1,0],[4,2],[0,4],[3,1]),
+  support(2,[1,3],[0,4],[2,4],[0,1,2,3]),
+  support(14,[0,3],[1,2,4])
+]);
+const buildOf=scale(5,[
+  pair(7,[4,0],[1,2],[0,3],[2,4],[3,1]),
+  pair(8,[0,1],[2,0],[3,2],[4,3],[1,4]),
+  support(1,[3,4],[1,2],[2,4],[0,1]),
+  support(13,[0,3],[1,4],[0,2],[1,3],[0,4],[2,3])
+]);
+
+// The same color slot uses a different palette for each people.
+const skinOf=scale(6,[
+  pair(9,[0,4],[2,3],[5,1],[1,5],[4,0]),
+  pair(10,[3,1],[4,2],[0,3],[1,5],[5,2]),
+  support(3,[3,4,5],[2,3,4],[0,1,2],[2,3,4]),
+  support(11,[3,4],[2,5],[4,5],[1,5],[2,3],[0,2])
+]);
+const coatOf=scale(5,[
+  pair(9,[1,0],[2,3],[4,1],[0,2],[3,4]),
+  pair(10,[3,0],[1,2],[2,4],[0,3],[4,1]),
+  support(3,[1,3],[0,2,4],[2,4],[0,1,3]),
+  support(11,[1],[4],[0],[2],[3],[0,1,2,3,4])
+]);
+const hairOf=scale(6,[
+  pair(9,[4,2],[5,0],[0,1],[3,5],[1,4]),
+  pair(10,[1,2],[0,4],[2,5],[5,3],[3,0]),
+  support(5,[2,3],[1,5],[0,4],[1,2],[0,3,4,5]),
+  support(12,[1,2,5],[0,3,4])
+]);
+const eyeOf=scale(6,[
+  pair(11,[1,3],[4,2],[3,5],[5,0],[0,4],[2,1]),
+  group(12,[[0,2],[4]],[[1,5],[3]]),
+  support(3,[3,4,5],[0,4,5],[0,1,5],[0,3,4,5]),
+  support(9,[1,3],[3,5],[2,4],[2,3],[1,2,3,4])
+]);
+const shapeOf=scale(8,[
+  group(11,[[1,3],[0]],[[4],[6,7]],[[6],[0,4]],[[5],[2,3]],[[2,7],[1]],[[0],[1,5]]),
+  group(12,[[2,4,5,6],[0,3]],[[0,1,3,7],[2,5]]),
+  support(4,[0,2,5,7],[1,3,4,6],[0,2,4,6],[1,3,5,7]),
+  support(13,[1,7],[4,5],[0,6],[3,7],[2,4],[5,6])
+]);
+
+const voiceOf=scale(8,[
+  group(15,[[0],[1,7]],[[3],[6,2]],[[2,7],[4]],[[4,5],[0]],[[1],[5,3]],[[6],[7,2]]),
+  support(5,[3,4,5],[0,2,6],[1,3,7],[0,4,6,7],[1,2,5]),
+  support(7,[1,3,4],[0,5,7],[1,2,6],[2,3,7],[0,4,5,6]),
+  support(16,[0,4,5,7],[2,3,6,7],[0,1,3,4],[0,1,2,6],[1,3,5,6],[2,4,5,7])
+]);
+const accentOf=scale(8,[
+  group(16,[[3],[0,7]],[[0,6],[2]],[[5],[3,1]],[[4],[7,5]],[[1],[4,6]],[[2,7],[5]]),
+  support(2,[1,2,5,7],[0,3,4,6],[1,2,4,6],[0,3,5,7]),
+  support(10,[3,4,5],[0,2,7],[1,5,6],[1,3,4,7],[0,2,6]),
+  support(15,[1,4,5,7],[2,3,4,6],[0,2,3,7],[0,1,5,6],[1,2,3,5],[0,4,6,7])
+]);
+const gaitOf=scale(8,[
+  support(4,[0,1,3],[4,5,7],[1,2,6],[0,2,3,4,5,6,7]),
+  support(7,[2,4,7],[0,1,6],[1,3,5],[2,4,5,6],[0,3,7]),
+  support(8,[0,4,6],[1,5,7],[2,3,6],[1,3,4],[0,2,5,7]),
+  support(15,[2,3,4,7],[0,1,4,6],[1,2,5,7],[0,3,5,6],[0,1,2,3],[4,5,6,7])
+]);
+const firstDetail=scale(6,[
+  support(6,[0,2],[1,3,4],[4,5],[0,1,5],[2,3]),
+  support(9,[1,3],[4,0],[0,5],[1,2,4],[2,3,5]),
+  support(13,[0,3],[1,2],[4,5],[0,1],[2,5],[3,4])
+]);
+const secondDetail=scale(6,[
+  support(3,[0,3,4],[1,2,5],[0,1,4],[2,3,5]),
+  support(10,[3,5],[0,4],[1,2,5],[2,3],[0,1,4]),
+  support(14,[0,1,3],[2,4,5])
+]);
+const subspeciesOf=scale(2,[
+  support(3,[0],[1],[0],[1]), support(10,[0],[1],[0,1],[0],[1]), support(14,[1],[0])
+]);
+
+// Four possible memories for each symbol. The fear, word and theater
+// answers influence which detail stood out to the witness.
+const features = [
+  '“One dimple, on the right. Deep enough to hide a pea in.”',
+  '“There was a little round birthmark just below the ear.”',
+  '“One front tooth was capped in gold.”',
+  '“I remember a cleft chin.”',
+  '“A pale scar went straight through the left eyebrow.”',
+  '“Broke that nose twice, I’d wager. Once each way.”',
+  '“The little finger on the right hand bent in toward the others.”',
+  '“There was a narrow gap between the front teeth.”',
+  '“Beautiful hands. I remember thinking how much I’d like to paint them.”',
+  '“A faded tattoo curled around the wrist.”',
+  '“When they smiled, the left corner of their mouth went up first.”',
+  '“There was a little whorl in the hair above the right ear.”',
+  '“The longest lashes I’ve ever seen. They touched the cheeks.”',
+  '“There was a beauty mark just below the left eye.”',
+  '“A burn across the back of the right hand. I saw it when the coin changed hands.”',
+  '“That smile! I could pick it out from across the square.”',
+  '“Cheekbones sharp enough to cut glass.”',
+  '“There was a tiny V missing from the rim of one ear.”',
+  '“One eyebrow went up in the middle, like a little roof.”',
+  '“There were three small moles in a triangle on the neck.”',
+  '“Unusually long fingers, even for a musician.”',
+  '“A thin scar ran from the corner of the mouth down to the chin.”',
+  '“Such thick eyebrows. They nearly met over the nose.”',
+  '“A white streak ran through the hair above the left ear.”'
+];
+const localFeatures={
+  Tabaxi:{4:'“A pale scar cut through the fur over the left eye.”',5:'“The nose was pink on one side and black on the other.”',11:'“The tip of the tail had a little kink in it.”',12:'“All the whiskers on one side were shorter than the others.”',18:'“One ear folded over at the tip.”',19:'“Three white whiskers grew out of a single dark spot.”',22:'“One paw was white up to the wrist.”',23:'“There was a white blaze between the ears.”'},
+  Tiefling:{11:'“A fine silver band had been fitted round one horn.”',17:'“A chip out of the tip of the left horn. I could see the file marks.”',23:'“One horn was a good inch longer than the other.”'},
+  Elf:{17:'“The tip of the right ear had been split and sewn back together.”'},
+  'Half-Elf':{17:'“One ear was quite a bit more pointed than the other.”'}
+};
+function witness(a,folk,age) {
+  const score = features.map((_,i)=>{
+    const symbol=Math.floor(i/4), kind=i%4;
+    return (symbol===a[12]?2:symbol===(a[12]+1)%6?1:0)
+      + (kind%2===a[13]?2:1)
+      + Number([2,0,3,1,2][a[5]]===kind)
+      + Number([1,3,0,2,0][a[7]]===kind);
+  });
+  const best=Math.max(...score);
+  const tied=score.map((_,i)=>i).filter(i=>score[i]===best);
+  const n=tied[(a[5]+a[7]+a[13])%tied.length];
+  if (localFeatures[folk]?.[n]) return localFeatures[folk][n];
+  if (n===23 && age>=3) return '“A little star tattooed just behind the ear.”';
+  return features[n];
+}
+
+// Only the last six questions score the item. Each row pairs two possible
+// outcomes. The binary question favors one side, the supporting answer
+// can turn a close result toward a different pair.
+function itemScale(pairs, question, binary, extra, exclude=[]) {
+  const side=i=>pairs.map(p=>p[i]);
+  const next=(j)=>pairs[(j+1)%4];
+  return scale(8,[
+    group(question,...pairs.map((p,j)=>[p,next(j)])),
+    group(binary,[side(0),side(1)],[side(1),side(0)]),
+    support(extra,...pairs.map((_,j)=>pairs.map((p,k)=>p[(j+k+Math.floor(j/2)*k)%2])))
+  ],exclude);
+}
+const byForm=[[6,3],[4,5],[1,0],[7,2]];
+const anyForm=itemScale(byForm,17,18,21);
+const formWithoutPinOrCuff=itemScale(byForm,17,18,21,[1,6]);
+const materialOf=itemScale([[1,2],[5,0],[7,6],[3,4]],19,20,17);
+const markOf=itemScale([[0,2],[3,7],[5,1],[4,6]],21,22,19);
+
+const colors={
+  Human:[
+    ['Fair','Rosy','Olive','Tan','Brown','Deep brown'],
+    ['Black','Dark brown','Chestnut','Auburn','Blond','Red'],
+    ['brown','hazel','green','blue','gray','amber']],
+  'Half-Elf':[
+    ['Porcelain','Fair','Golden','Olive','Bronze','Deep brown'],
+    ['Raven black','Chestnut','Copper','Honey blond','Ash blond','Platinum blond'],
+    ['amber','gold','emerald','blue','gray','violet']],
+  Elf:[
+    ['Alabaster','Ivory','Golden','Copper','Bronze','Deep brown'],
+    ['Jet black','Dark brown','Copper','Golden blond','Platinum','Silver'],
+    ['gold','silver','emerald','sapphire','pale blue','violet']],
+  Dwarf:[
+    ['Fair','Ruddy','Sandy','Copper','Bronze','Deep brown'],
+    ['Black','Dark brown','Chestnut','Copper','Red','Straw blond'],
+    ['dark brown','hazel','green','blue','slate gray','amber']],
+  Halfling:[
+    ['Fair','Peach','Honey','Olive','Warm brown','Deep brown'],
+    ['Black','Dark brown','Chestnut','Auburn','Golden blond','Sandy blond'],
+    ['brown','hazel','green','blue','gray','amber']],
+  Gnome:[
+    ['Ivory','Rosy','Sandy','Tawny','Bronze','Deep brown'],
+    ['Black','Walnut brown','Copper','Bright red','Flaxen blond','Ash gray'],
+    ['brown','amber','green','blue','turquoise','violet']],
+  Tabaxi:[
+    ['Tiger-marked','Jaguar-marked','Leopard-marked','Cheetah-marked','Panther-marked'],
+    null, ['copper','gold','green','pale blue','yellow-green','amber']],
+  Tiefling:[
+    ['Crimson','Burgundy','Violet','Indigo','Sapphire','Charcoal'],
+    ['Black','Dark brown','Auburn','Midnight blue','Silver','White'],
+    ['orange','gold','violet','silver','white','red']]
+};
+const shapes=['Almond-shaped','Round','Deep-set','Wide-set','Heavy-lidded','Narrow','Upturned','Downturned'];
+const voices=['Low and resonant','Low and slightly raspy','Deep and soft','High and clear','High and airy','Midrange with a musical lilt','Midrange with a gravelly edge','Low and reedy'];
+const accents=['Selmarian docks','Ironholt','Thornmarch','Westerhold','Kazeyama','Garnellia','Frostveil','Solrest'];
+const gaits=[
+  'Quick, purposeful steps, leaning slightly forward.',
+  'Soft footfalls, even on bare boards.',
+  'Chin up, elbows out, expecting the crowd to part.',
+  'An easy stroll, hands clasped behind your back.',
+  'A little skip whenever you turn a corner.',
+  'Long, unhurried strides with a loose swing of the arms.',
+  'Short, even steps, heels coming down firmly.',
+  'A gentle sway from side to side as you walk.'
+];
+const ears=['Short','Elongated','Upturned','Downturned','Swept back','Outward-facing'];
+const horns=['Swept back','Ram-like','Upright','Outward-curving','Conical','Spiraling'];
+const tails=['Long','Short','Thick','Slender','Bushy','Tufted'];
+const furs=['Sleek','Silky','Plush','Coarse','Shaggy','Fluffy'];
+const facialHair=['Clean-shaven','Stubble','Mustache','Goatee','Short beard','Full beard'];
+const hairstyles=['Cropped','Bobbed','Shoulder-length','Long and loose','Braided','Tied up'];
+const subtypes={
+  Elf:['High Elf','Wood Elf'], Dwarf:['Mountain Dwarf','Hill Dwarf'],
+  Halfling:['Lightfoot Halfling','Stout Halfling'], Gnome:['Rock Gnome','Forest Gnome']
+};
+const averages={
+  Human:70,'Half-Elf':68,'High Elf':70,'Wood Elf':67,'Mountain Dwarf':56,'Hill Dwarf':53,
+  'Lightfoot Halfling':36,'Stout Halfling':38,'Rock Gnome':44,'Forest Gnome':42,Tabaxi:71,Tiefling:69
+};
+function heightOf(type,a) {
+  const offset=[1,-1,2,-2,0][a[5]]+[-1,1,-2,2,0][a[9]];
+  const inches=averages[type]+(type==='Human'
+    ? offset+[-1,1,0,1,-1,0][a[10]]+[1,0,-1,0,-1,1][a[14]]
+    : Math.max(-3,Math.min(3,offset)));
+  return Math.floor(inches/12)+'′'+(inches%12)+'″';
+}
+function portrait(id,a,sex) {
+  const pc=party[id];
+  const folk=people[(restricted[pc.folk]||allSpecies)(a)];
+  const type=subtypes[folk]?.[subspeciesOf(a)]||folk;
+  const age=ageOf(a), shape=shapes[shapeOf(a)], [skin,hair,iris]=colors[folk];
+  const hue=iris[eyeOf(a)];
+  const eyes=folk==='Tiefling' ? shape+', with black sclerae and faintly glowing '+hue+' irises' : shape+' '+hue;
+  const first=firstDetail(a), second=secondDetail(a);
+  const fields=[['Height',heightOf(type,a)],['Build',builds[buildOf(a)]]];
+  if (folk==='Tabaxi') {
+    fields.push(['Coat',skin[coatOf(a)]],['Fur',furs[first]],['Tail',tails[second]]);
+  } else {
+    const silver=age===3?', graying at the temples':age===4?', mostly white':'';
+    fields.push(['Skin',skin[skinOf(a)]],['Hair',hair[hairOf(a)]+silver]);
+    if (folk!=='Elf') fields.push(sex==='Male'?['Facial hair',facialHair[first]]:['Hairstyle',hairstyles[first]]);
+    if (folk==='Half-Elf'||folk==='Elf') fields.push(['Ears',ears[folk==='Elf'?first:second]]);
+    if (folk==='Tiefling') fields.push(['Horns',horns[second]]);
+  }
+  fields.push(['Eyes',eyes],['Voice',voices[voiceOf(a)]],['Accent',accents[accentOf(a)]],['Carriage',gaits[gaitOf(a)]]);
+  const form=forms[(pc.omit.length?formWithoutPinOrCuff:anyForm)(a)];
+  const side=id==='evessa'&&form==='Ear cuff'?' It fits your left ear.':'';
+  return {folk,type,sex,age:ages[age],fields,feature:witness(a,folk,age),
+    form,metal:metals[materialOf(a)],mark:marks[markOf(a)]+side};
+}
+const drawings = {
+  Ring:'<circle cx="12" cy="14" r="7.5"/><circle cx="12" cy="14" r="5.4"/><path d="m8 5 2-3h4l2 3-4 3zM8 5h8"/>',
+  Pendant:'<path d="m4 2 8 8 8-8M12 10l5 5-5 7-5-7zM12 13v6"/>',
+  'Ear cuff':'<path d="M18 6C12-2 3 4 3 12s9 14 15 6l-3-3c-4 4-8 1-8-3s4-7 8-3zM3 10l4 1m-4 3 4-1"/>',
+  Hairpin:'<path d="m3 21 11-13 2 2zM14 8c-3-6 2-7 3-4 5-2 5 3 3 4 0 3-3 4-4 2zM16 8l2-2"/>',
+  Bracelet:'<ellipse cx="12" cy="10" rx="10" ry="5"/><path d="M2 10v4a10 5 0 0 0 20 0v-4M7 14.4v4M17 14.4v4m-7-1.5 2-1.8 2 1.8-2 2z"/>',
+  'Belt buckle':'<rect x="2" y="5" width="20" height="14" rx="3"/><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 5v14m0-7h14"/>',
+  Brooch:'<path d="m12 2 3 6 7 4-7 4-3 6-3-6-7-4 7-4zM4 20l6-6m4-4 6-6"/><circle cx="12" cy="12" r="3"/>',
+  'Coat button':'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>'
+};
+// Keep existing results and partially completed first-edition quizzes readable.
+const original=(()=>{
 const questions = [
   ['Your reflection slips out into the street. Where do you catch sight of it first?',
     'In the bright belly of a soup ladle', 'In a puddle full of stars', 'In the blade of a barber’s razor', 'In a carriage window, waving'],
@@ -223,16 +609,6 @@ const marks = [
   ['Three ripples circle a bead of blue glass.','A crescent moon dips beneath a finely engraved wave.'],
   ['Two strands of wire meet in a lover’s knot.','A line of tiny stitches runs along one edge.']
 ];
-const drawings = {
-  Ring:'<circle cx="12" cy="14" r="7.5"/><circle cx="12" cy="14" r="5.4"/><path d="m8 5 2-3h4l2 3-4 3zM8 5h8"/>',
-  Pendant:'<path d="m4 2 8 8 8-8M12 10l5 5-5 7-5-7zM12 13v6"/>',
-  'Ear cuff':'<path d="M18 6C12-2 3 4 3 12s9 14 15 6l-3-3c-4 4-8 1-8-3s4-7 8-3zM3 10l4 1m-4 3 4-1"/>',
-  Hairpin:'<path d="m3 21 11-13 2 2zM14 8c-3-6 2-7 3-4 5-2 5 3 3 4 0 3-3 4-4 2zM16 8l2-2"/>',
-  Bracelet:'<ellipse cx="12" cy="10" rx="10" ry="5"/><path d="M2 10v4a10 5 0 0 0 20 0v-4M7 14.4v4M17 14.4v4m-7-1.5 2-1.8 2 1.8-2 2z"/>',
-  'Belt buckle':'<rect x="2" y="5" width="20" height="14" rx="3"/><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 5v14m0-7h14"/>',
-  Brooch:'<path d="m12 2 3 6 7 4-7 4-3 6-3-6-7-4 7-4zM4 20l6-6m4-4 6-6"/><circle cx="12" cy="12" r="3"/>',
-  'Coat button':'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>'
-};
 function portrait(id, a) {
   const pc = party[id], folk = lineage(pc,a), age = a[4], build = a[5];
   const eligible = forms.flat().filter(f => !pc.omit.includes(f));
@@ -258,170 +634,198 @@ function portrait(id, a) {
   };
 }
 
-const main = document.querySelector('main');
-const intro = document.querySelector('#intro');
-const notice = document.querySelector('.notice');
-const ids = Object.keys(party);
-const cap = s => s[0].toUpperCase()+s.slice(1);
-const icon = path => '<svg class="sigil" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
-const arrow = icon('<path d="m9 5 7 7-7 7"/>');
-const check = icon('<path d="m4 12 5 5L20 6"/>');
-const change = '<button class="control plain" data-home>All characters</button>';
-let db, current, busy = false, readonly = false;
+return {questions,portrait};
+})();
+const main=document.querySelector('main');
+const intro=document.querySelector('#intro');
+const notice=document.querySelector('.notice');
+const ids=Object.keys(party);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const icon=path=>'<svg class="sigil" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+const arrow=icon('<path d="m9 5 7 7-7 7"/>');
+const check=icon('<path d="m4 12 5 5L20 6"/>');
+const change='<button class="control plain" data-home>All characters</button>';
+const isNew=row=>row?.edition===2;
+const prompts=row=>isNew(row)?questions:original.questions;
+let db,current,busy=false,readonly=false;
 let channel;
-try { channel = new BroadcastChannel('medir-faces'); } catch { /* IndexedDB still serializes writes. */ }
+try { channel=new BroadcastChannel('medir-faces'); } catch { /* IndexedDB serializes writes. */ }
 
-// Serial read/write transactions prevent stale tabs from changing answers
-// or overwriting the first completed disguise on this device.
-function records(id, advance) {
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction('faces', advance ? 'readwrite' : 'readonly');
-    const store = tx.objectStore('faces');
-    const request = id ? store.get(id) : store.getAll();
-    let value, changed = false;
-    request.onsuccess = () => {
-      value = request.result || {id, answers:[]};
-      if (advance && !value.result && value.answers.length === advance.step) {
-        if (advance.step === questions.length) value.result = portrait(id,value.answers);
-        else value.answers.push(advance.answer);
-        store.put(value);
-        changed = true;
+// Original sits and sealed records stay on their original question set.
+// The first answer commits the new sex choice. A stale tab cannot replace it.
+function records(id,advance) {
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('faces',advance?'readwrite':'readonly');
+    const store=tx.objectStore('faces');
+    const request=id?store.get(id):store.getAll();
+    let value,changed=false;
+    request.onsuccess=()=>{
+      value=request.result;
+      if (!advance || value?.result) return;
+      if (!value && advance.step===0 && ['Male','Female'].includes(advance.sex)) {
+        value={id,edition:2,sex:advance.sex,answers:[]};
       }
+      if (!value || value.answers.length!==advance.step || value.sex!==advance.sex) return;
+      const q=prompts(value);
+      if (advance.step===q.length) {
+        value.result=isNew(value)?portrait(id,value.answers,value.sex):original.portrait(id,value.answers);
+      } else if (Number.isInteger(advance.answer)&&advance.answer>=0&&advance.answer<q[advance.step].length-1) {
+        value.answers.push(advance.answer);
+      } else return;
+      store.put(value);
+      changed=true;
     };
-    tx.oncomplete = () => {
-      if (changed) channel?.postMessage(id);
+    tx.oncomplete=()=>{
       resolve(value);
+      if(changed) channel?.postMessage(id);
     };
-    tx.onabort = () => reject(tx.error);
+    tx.onabort=()=>reject(tx.error);
   });
 }
-function render(html, id, focus = true) {
-  current = id;
-  intro.hidden = !!id;
-  main.style.setProperty('--pc',id ? 'var(--c-'+id+')' : 'var(--gold)');
-  main.innerHTML = '<div class="appear">'+html+'</div>';
-  notice.textContent = '';
-  if (focus) {
+function render(html,id,focus=true) {
+  current=id;
+  intro.hidden=!!id;
+  main.style.setProperty('--pc',id?'var(--c-'+id+')':'var(--gold)');
+  main.innerHTML='<div class="appear">'+html+'</div>';
+  notice.textContent='';
+  if(focus) {
     main.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
 }
 function roster(list,focus) {
-  const entries = ids.map(id => {
-    const saved = list.find(row => row.id === id);
-    const state = saved?.result ? 'View disguise' : saved ? 'Continue · '+saved.answers.length+' of '+questions.length : party[id].folk;
+  const entries=ids.map(id=>{
+    const saved=list.find(row=>row.id===id);
+    const state=saved?.result?'View disguise':saved?'Continue · '+saved.answers.length+' of '+prompts(saved).length:party[id].folk;
     return '<button class="agent'+(saved?.result?' done':'')+'" data-id="'+id+'" style="--pc:var(--c-'+id+')"><span><b>'+cap(id)+'</b><small>'+state+'</small></span>'+(saved?.result?check:arrow)+'</button>';
   });
-  render('<h2>Who sits for the jeweler?</h2><p class="hint">18 questions · One disguise per character in this browser</p><div class="roster">'+entries.join('')+'</div>',null,focus);
+  render('<h2>Who sits for the jeweler?</h2><p class="hint">22 questions · One disguise per character in this browser</p><div class="roster">'+entries.join('')+'</div>',null,focus);
 }
 function sitting(id) {
-  render('<div class="card"><h2>'+party[id].name+'</h2><p>Answer as '+cap(id)+'. Go with the first thing that calls to you.</p><p>Each answer is saved as you choose it. You can pause and return in this browser. Once you put on the piece, the face is yours for good.</p><div class="actions"><button class="control primary" data-begin>Begin</button>'+change+'</div></div>',id);
+  render('<div class="card"><h2>'+party[id].name+'</h2><p>Answer as '+cap(id)+'. Go with the first thing that calls to you.</p>'+
+    '<p class="hint">Each answer is final. You can pause and return in this browser. Once the piece is yours, it will always give you the same face.</p>'+
+    '<fieldset><legend>Choose the sex of your disguise</legend><div class="options sex">'+
+    ['Male','Female'].map(sex=>'<button class="option" data-sex="'+sex+'">'+sex+'</button>').join('')+
+    '</div></fieldset></div>'+change,id);
 }
-function show({id,answers,result}) {
-  if (result) return reveal(id,answers,result);
-  const i = answers.length, q = questions[i];
-  const phase = i < accessoryStart ? 'The reflection' : 'The accessory';
-  const bar = '<div class="top"><span class="pc">'+cap(id)+'</span><span>'+phase+' · '+Math.min(i+1,questions.length)+' of '+questions.length+'</span></div>'+
-    '<div class="trackline" aria-hidden="true"><span><i style="width:'+Math.min(100,i/accessoryStart*100)+'%"></i></span><span><i style="width:'+Math.max(0,(i-accessoryStart)/6*100)+'%"></i></span></div>';
+function show(row) {
+  const {id,answers,result,sex}=row;
+  if (result) return reveal(row);
+  const list=prompts(row), n=list.length, split=n-6;
+  const i=answers.length, q=list[i], attrs=' data-step="'+i+'"'+(sex?' data-wearer="'+sex+'"':'');
+  const phase=i<split?'The reflection':'The accessory';
+  const bar='<div class="top"><span class="pc">'+cap(id)+(sex?' · '+sex:'')+'</span><span>'+phase+' · '+Math.min(i+1,n)+' of '+n+'</span></div>'+
+    '<div class="trackline" aria-hidden="true"><span style="flex:'+split+'"><i style="width:'+Math.min(100,i/split*100)+'%"></i></span><span style="flex:6"><i style="width:'+Math.max(0,(i-split)/6*100)+'%"></i></span></div>';
   if (!q) {
-    render(bar+'<div class="card"><h2>The jeweler holds out her hand.</h2><p>“There you are. You may take it off as often as you like. Put it on again and you’ll see the very same face.”</p><p class="hint">This seals '+cap(id)+'’s disguise. There are no retakes.</p><div class="actions"><button class="control primary" data-step="'+i+'">Put it on</button>'+change+'</div></div>',id);
+    render(bar+'<div class="card"><h2>The jeweler holds out her hand.</h2><p>“There you are. You may take it off as often as you like. Put it on again and you’ll see the very same face.”</p><p class="hint">This seals '+cap(id)+'’s disguise. There are no retakes.</p><div class="actions"><button class="control primary"'+attrs+'>Put it on</button>'+change+'</div></div>',id);
     return;
   }
-  const options = q.slice(1).map((s,n)=>'<button class="option" data-step="'+i+'" data-answer="'+n+'">'+s+'</button>').join('');
-  render(bar+'<h2 class="prompt">'+q[0]+'</h2><div class="options">'+options+'</div><div class="actions">'+change+'</div>',id);
+  const transition=i===split&&isNew(row)?'<p class="aside">“The face is settled. Now, what shall hold it?”</p>':'';
+  const options=q.slice(1).map((s,n)=>'<button class="option"'+attrs+' data-answer="'+n+'">'+s+'</button>').join('');
+  render(bar+transition+'<h2 class="prompt">'+q[0]+'</h2><div class="options">'+options+'</div><div class="actions">'+change+'</div>',id);
 }
-function reveal(id,answers,r) {
-  const pc = party[id];
-  const fields = [
-    ['Build',r.build], [r.folk==='Tabaxi'?'Coat':r.folk==='Tiefling'?'Skin, hair & horns':'Skin & hair',r.appearance],
-    ['Eyes',r.eyes], ['Voice',r.voice], ['Carriage',r.walk]
+function reveal(row) {
+  const {id,answers,result:r,sex}=row;
+  const pc=party[id];
+  const fields=isNew(row)?r.fields:[
+    ['Build',r.build],[r.folk==='Tabaxi'?'Coat':r.folk==='Tiefling'?'Skin, hair & horns':'Skin & hair',r.appearance],
+    ['Eyes',r.eyes],['Voice',r.voice],['Carriage',r.walk]
   ];
-  const lines = fields.map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
-  const title = r.metal+' '+r.form.toLowerCase();
-  const magic = 'While you wear it, you become the person in the mirror. Your voice, scent and even the feel of your skin change. Someone who knows you well could take your hand and never know. Remove it to return to yourself. Each time you put it on, the same disguise returns.'+(pc.flight?' '+pc.flight:'');
-  render('<article class="card"><div class="top"><span class="pc">'+pc.name+'</span><span class="badge bd">'+r.age+'</span></div><h2>'+r.folk+'</h2>'+
+  const lines=fields.map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
+  const title=r.metal+' '+r.form.toLowerCase();
+  const name=isNew(row)?sex+' '+r.type:r.folk;
+  const magic='While you wear it, you become the person in the mirror. The change holds up to touch and close inspection. Remove it to return to yourself. Each time you put it on, the same disguise returns.';
+  const flight=pc.flight?'<p><strong>Flight.</strong> '+pc.flight+' Your wings remain hidden.</p>':'';
+  render('<article class="card"><div class="top"><span class="pc">'+pc.name+'</span><span class="badge bd">'+r.age+'</span></div><h2>'+name+'</h2>'+
     '<dl>'+lines+'</dl><h3>What the witness remembers</h3><p class="flavor">'+r.feature+'</p></article>'+
-    '<article class="card"><div class="item">'+icon(drawings[r.form])+'<h3>'+title+'</h3></div><p class="flavor">'+r.mark+'</p><p>'+magic+'</p></article>'+
+    '<article class="card"><div class="item">'+icon(drawings[r.form])+'<h3>'+title+'</h3></div><p class="flavor">'+r.mark+'</p><p>'+magic+'</p>'+flight+'</article>'+
     '<div class="actions"><button class="control primary" data-copy>Copy result link</button><button class="control" data-print>Print</button>'+(readonly?'':change)+'</div>'+
-    '<p class="status" role="status">Keep this link to view the same disguise on another device.</p>',id);
-  const link = new URL(location.href);
-  link.hash = 'face1-'+id+'-'+answers.join('');
-  main.querySelector('[data-copy]').onclick = async () => {
-    const status = main.querySelector('.status');
+    '<p class="status" role="status">Save a copy of the link to see this disguise on another device.</p>',id);
+  const link=new URL(location.href);
+  link.hash=(isNew(row)?'face2-'+id+'-'+sex[0]+'-':'face1-'+id+'-')+answers.join('');
+  main.querySelector('[data-copy]').onclick=async()=>{
+    const status=main.querySelector('.status');
     try {
       await navigator.clipboard.writeText(link.href);
-      status.textContent = 'Copied. Anyone with the link can view this disguise.';
+      status.textContent='Copied. Anyone with the link can view this disguise.';
     } catch {
-      const a = document.createElement('a');
-      a.href = link.href; a.textContent = 'Link to this disguise';
+      const a=document.createElement('a');
+      a.href=link.href; a.textContent='Link to this disguise';
       status.replaceChildren(a,' · Hold or right-click to copy.');
     }
   };
-  main.querySelector('[data-print]').onclick = () => window.print();
+  main.querySelector('[data-print]').onclick=()=>window.print();
 }
 function failure() {
-  notice.textContent = 'This browser couldn’t access the saved answers. Allow site storage and reload to continue. No new disguise was issued.';
+  notice.textContent='This browser couldn’t access the saved answers. Allow site storage and reload to continue. No new disguise was issued.';
 }
-async function refresh(focus = true) {
+async function refresh(focus=true) {
   if (busy || readonly || !db) return;
-  busy = true;
+  busy=true;
   try {
     if (current) {
-      const record = await records(current);
-      if (record.answers.length) show(record);
+      const record=await records(current);
+      if (record) show(record);
       else sitting(current);
     } else roster(await records(),focus);
   } catch { failure(); }
-  finally { busy = false; }
+  finally { busy=false; }
 }
 main.addEventListener('click',async event=>{
-  const btn = event.target.closest('button');
+  const btn=event.target.closest('button');
   if (!btn || busy || readonly) return;
-  const data = btn.dataset;
+  const data=btn.dataset;
   if ('home' in data || data.id) {
-    current = data.id || null;
+    current=data.id||null;
     return refresh();
   }
-  if (!('step' in data || 'begin' in data)) return;
-  busy = true;
+  if (!('step' in data || data.sex)) return;
+  busy=true;
   try {
-    if ('begin' in data) show(await records(current));
-    else {
+    if (data.sex) {
+      const saved=await records(current);
+      show(saved||{id:current,sex:data.sex,edition:2,answers:[]});
+    } else {
       btn.classList.add('chosen');
-      const [record] = await Promise.all([
-        records(current,{step:Number(data.step),answer:Number(data.answer)}),
+      const [record]=await Promise.all([
+        records(current,{step:Number(data.step),answer:Number(data.answer),sex:data.wearer}),
         new Promise(resolve=>setTimeout(resolve,260))
       ]);
-      show(record);
+      if (record) show(record);
+      else sitting(current);
     }
   } catch { btn.classList.remove('chosen'); failure(); }
-  finally { busy = false; }
+  finally { busy=false; }
 });
 function start() {
   if (location.hash.startsWith('#face')) {
-    readonly = true;
-    const [,id,code] = /^#face1-([a-z]+)-(\d+)$/.exec(location.hash) || [];
-    if (!ids.includes(id) || code.length !== questions.length || [...code].some((n,i)=>Number(n)>=questions[i].length-1)) {
-      intro.hidden = true;
-      notice.textContent = 'This result link is incomplete. Ask the wearer for the full link.';
+    readonly=true;
+    const [,edition,id,letter,code]=/^#face([12])-([a-z]+)-(?:([MF])-)?(\d+)$/.exec(location.hash)||[];
+    const list=edition==='2'?questions:original.questions;
+    if (!ids.includes(id) || Boolean(letter)!==(edition==='2') || code.length!==list.length ||
+        [...code].some((n,i)=>Number(n)>=list[i].length-1)) {
+      intro.hidden=true;
+      notice.textContent='This result link is incomplete. Ask the wearer for the full link.';
       return;
     }
-    const answers = [...code].map(Number);
-    return reveal(id,answers,portrait(id,answers));
+    const answers=[...code].map(Number);
+    const sex=letter==='M'?'Male':'Female';
+    if (edition==='2') return reveal({id,edition:2,sex,answers,result:portrait(id,answers,sex)});
+    return reveal({id,answers,result:original.portrait(id,answers)});
   }
   try {
-    const open = indexedDB.open('medir-disguises',1);
-    open.onupgradeneeded = () => open.result.createObjectStore('faces',{keyPath:'id'});
-    open.onerror = open.onblocked = failure;
-    open.onsuccess = () => {
-      db = open.result;
-      db.onversionchange = () => { db.close(); failure(); };
+    const open=indexedDB.open('medir-disguises',1);
+    open.onupgradeneeded=()=>open.result.createObjectStore('faces',{keyPath:'id'});
+    open.onerror=open.onblocked=failure;
+    open.onsuccess=()=>{
+      db=open.result;
+      db.onversionchange=()=>{ db.close(); failure(); };
       refresh(false);
     };
   } catch { failure(); }
 }
-if (channel) channel.onmessage = e => { if (!current || current===e.data) refresh(false); };
-window.addEventListener('pageshow', e=>{ if (e.persisted) refresh(false); });
+if (channel) channel.onmessage=e=>{ if (!current || current===e.data) refresh(false); };
+window.addEventListener('pageshow',e=>{ if(e.persisted) refresh(false); });
 window.addEventListener('hashchange',()=>location.reload());
 start();
 })();
