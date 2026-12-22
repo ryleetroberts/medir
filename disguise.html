@@ -114,6 +114,16 @@
     body .wrap * { color:black }
     main { font-size:12pt }
   }
+  .fitting { margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--border) }
+  .fitting code { display:block; width:fit-content; font:500 clamp(1rem,5vw,1.25rem)/1.6 var(--font-ui); letter-spacing:.08em; color:var(--gold); user-select:all; -webkit-user-select:all }
+  .fitting .actions, .ledger .actions { margin-top:.6rem }
+  .ledger input { min-width:0; flex:1 1 15rem; font:400 1.0625rem/1.5 var(--font-ui); padding:.6rem .8rem; color:var(--text); background:var(--well-fill); border:1px solid var(--border-hi); border-radius:var(--r-ctl) }
+  #entry .card, #entry h3 { margin-top:1.5rem }
+  #entry ol { padding-left:1.6rem; margin-bottom:0 }
+  #entry li { margin-bottom:.9rem; break-inside:avoid }
+  #entry li::marker { color:var(--text-dim) }
+  #entry a, .actions a { color:var(--gold) }
+  @media print { .ledger { display:none } #entry .card { break-inside:auto } }
 </style>
 </head>
 <body style="--page-w:52rem">
@@ -651,8 +661,102 @@ let db,current,busy=false,readonly=false;
 let channel;
 try { channel=new BroadcastChannel('medir-faces'); } catch { /* IndexedDB serializes writes. */ }
 
-// Original sits and sealed records stay on their original question set.
-// The first answer commits the new sex choice. A stale tab cannot replace it.
+// A fitting code packs the answers using each question's number of choices.
+// Ten base-32 digits cover both editions within JavaScript's safe integer range.
+// Keep these character IDs stable if the roster changes.
+const wearers=['atticus','evessa','fizz','jet','otho','raiten'];
+const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const offsets=[8,21,10,28,7,1,31,18,12,5];
+function checksum(body) {
+  let value=17;
+  for(const c of body) value=(value*33+alphabet.indexOf(c))%1021;
+  return alphabet[Math.floor(value/32)]+alphabet[value%32];
+}
+function fittingCode(row) {
+  const list=prompts(row);
+  let n=row.answers.reduce((total,a,i)=>total*(list[i].length-1)+a,0);
+  if (isNew(row)) n=n*2+Number(row.sex==='Female');
+  n=(n*wearers.length+wearers.indexOf(row.id))*2+Number(isNew(row));
+  const body=offsets.map(offset=>{
+    const digit=alphabet[(n+offset)%32];
+    n=Math.floor(n/32);
+    return digit;
+  }).join('');
+  return (checksum(body)+body).match(/.{4}/g).join('-');
+}
+function readFitting(input) {
+  const key=input.trim().split('#').pop();
+  const legacy=/^face([12])-([a-z]+)-(?:([MF])-)?(\d+)$/.exec(key);
+  let row;
+  if (legacy) {
+    const [,edition,id,letter,digits]=legacy;
+    if (!ids.includes(id) || Boolean(letter)!==(edition==='2')) return;
+    row={id,answers:[...digits].map(Number)};
+    if(letter) Object.assign(row,{edition:2,sex:letter==='M'?'Male':'Female'});
+    const list=prompts(row);
+    if (row.answers.length!==list.length || row.answers.some((a,i)=>a>=list[i].length-1)) return;
+  } else {
+    const code=(key.length>14?key.replace(/^face-/i,''):key).replace(/[\s-]/g,'').toUpperCase();
+    if (code.length!==12 || [...code].some(c=>!alphabet.includes(c))) return;
+    const body=code.slice(2);
+    if (checksum(body)!==code.slice(0,2)) return;
+    let n=0;
+    for(let i=body.length-1;i>=0;i--) n=n*32+(alphabet.indexOf(body[i])+32-offsets[i])%32;
+    function take(base) {
+      const digit=n%base;
+      n=Math.floor(n/base);
+      return digit;
+    }
+    const recent=take(2);
+    row={id:wearers[take(wearers.length)],answers:[]};
+    if (recent) Object.assign(row,{edition:2,sex:take(2)?'Female':'Male'});
+    const list=prompts(row);
+    for (let i=list.length-1;i>=0;i--) row.answers[i]=take(list[i].length-1);
+    if (n!==0) return;
+  }
+  row.result=makePortrait(row);
+  return row;
+}
+function makePortrait({id,answers,sex,edition}) {
+  return edition===2?portrait(id,answers,sex):original.portrait(id,answers);
+}
+function resultName(row) {
+  return isNew(row)?row.sex+' '+row.result.type:row.result.folk;
+}
+function ledger() {
+  document.title='The Jeweler’s Ledger – The Mediran Chronicles';
+  document.querySelector('.page-title').textContent='The Jeweler’s Ledger';
+  render('<form class="card ledger"><label for="fitting">Fitting code or result link</label>'+
+    '<div class="actions"><input id="fitting" type="text" required maxlength="500" autocomplete="off" autocapitalize="characters" spellcheck="false">'+
+    '<button class="control primary" type="submit">Read fitting</button></div></form>'+
+    '<div id="entry" aria-live="polite"></div>',null,false);
+  intro.hidden=true;
+  const field=main.querySelector('#fitting'), entry=main.querySelector('#entry');
+  main.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    const row=readFitting(field.value);
+    entry.innerHTML='';
+    notice.textContent='';
+    if (!row) {
+      notice.textContent='That fitting couldn’t be read. Check the code or paste the full result link.';
+      field.select();
+      return;
+    }
+    field.value=fittingCode(row);
+    const list=prompts(row), split=list.length-6;
+    const answers=list.map(([q,...options],i)=>'<li>'+q+'<br><strong>'+options[row.answers[i]]+'</strong></li>');
+    const r=row.result;
+    entry.style.setProperty('--pc','var(--c-'+row.id+')');
+    entry.innerHTML='<article class="card"><div class="top"><span class="pc">'+party[row.id].name+'</span>'+
+      '<a href="#face-'+fittingCode(row)+'" target="_blank" rel="noopener">View disguise</a></div>'+
+      '<h2>'+resultName(row)+'</h2><p class="flavor">'+r.age+' · '+r.metal+' '+r.form.toLowerCase()+'</p>'+
+      '<h3>The reflection</h3><ol>'+answers.slice(0,split).join('')+'</ol>'+
+      '<h3>The accessory</h3><ol start="'+(split+1)+'">'+answers.slice(split).join('')+'</ol></article>';
+    field.select();
+  };
+}
+
+// Serialize edits per character. A stale tab cannot overwrite a newer attempt.
 function records(id,advance) {
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('faces',advance?'readwrite':'readonly');
@@ -661,17 +765,23 @@ function records(id,advance) {
     let value,changed=false;
     request.onsuccess=()=>{
       value=request.result;
-      if (!advance || value?.result) return;
-      if (!value && advance.step===0 && ['Male','Female'].includes(advance.sex)) {
-        value={id,edition:2,sex:advance.sex,answers:[]};
+      if (!advance || advance.rev!==(value?.rev??0)) return;
+      if (advance.begin && ['Male','Female'].includes(advance.sex)) {
+        const previous=value?.result?fittingCode(value):value?.previous;
+        value={id,edition:2,sex:advance.sex,answers:[],previous};
+      } else {
+        if (!value || value.result || value.answers.length!==advance.step || value.sex!==advance.sex) return;
+        const q=prompts(value);
+        if (advance.back && advance.step>0) {
+          value.answers.pop();
+        } else if (advance.step===q.length) {
+          value.result=makePortrait(value);
+          delete value.previous;
+        } else if (Number.isInteger(advance.answer)&&advance.answer>=0&&advance.answer<q[advance.step].length-1) {
+          value.answers.push(advance.answer);
+        } else return;
       }
-      if (!value || value.answers.length!==advance.step || value.sex!==advance.sex) return;
-      const q=prompts(value);
-      if (advance.step===q.length) {
-        value.result=isNew(value)?portrait(id,value.answers,value.sex):original.portrait(id,value.answers);
-      } else if (Number.isInteger(advance.answer)&&advance.answer>=0&&advance.answer<q[advance.step].length-1) {
-        value.answers.push(advance.answer);
-      } else return;
+      value.rev=advance.rev+1;
       store.put(value);
       changed=true;
     };
@@ -699,30 +809,34 @@ function roster(list,focus) {
     const state=saved?.result?'View disguise':saved?'Continue · '+saved.answers.length+' of '+prompts(saved).length:party[id].folk;
     return '<button class="agent'+(saved?.result?' done':'')+'" data-id="'+id+'" style="--pc:var(--c-'+id+')"><span><b>'+cap(id)+'</b><small>'+state+'</small></span>'+(saved?.result?check:arrow)+'</button>';
   });
-  render('<h2>Who sits for the jeweler?</h2><p class="hint">22 questions · One disguise per character in this browser</p><div class="roster">'+entries.join('')+'</div>',null,focus);
+  render('<h2>Who sits for the jeweler?</h2><p class="hint">22 questions · Retake as often as you like</p><div class="roster">'+entries.join('')+'</div>',null,focus);
 }
-function sitting(id) {
+function sitting(id,rev=0) {
   render('<div class="card"><h2>'+party[id].name+'</h2><p>Answer as '+cap(id)+'. Go with the first thing that calls to you.</p>'+
-    '<p class="hint">Each answer is final. You can pause and return in this browser. Once the piece is yours, it will always give you the same face.</p>'+
+    '<p class="hint">You can pause and return in this browser. Save your fitting code to keep a disguise before trying another.</p>'+
     '<fieldset><legend>Choose the sex of your disguise</legend><div class="options sex">'+
-    ['Male','Female'].map(sex=>'<button class="option" data-sex="'+sex+'">'+sex+'</button>').join('')+
+    ['Male','Female'].map(sex=>'<button class="option" data-rev="'+rev+'" data-sex="'+sex+'">'+sex+'</button>').join('')+
     '</div></fieldset></div>'+change,id);
 }
 function show(row) {
   const {id,answers,result,sex}=row;
   if (result) return reveal(row);
   const list=prompts(row), n=list.length, split=n-6;
-  const i=answers.length, q=list[i], attrs=' data-step="'+i+'"'+(sex?' data-wearer="'+sex+'"':'');
+  const i=answers.length, q=list[i], attrs=' data-rev="'+(row.rev??0)+'" data-step="'+i+'"'+(sex?' data-wearer="'+sex+'"':'');
+  const back=i?'<button class="control" data-back'+attrs+'>Back</button>':
+    '<button class="control" data-retry data-rev="'+(row.rev??0)+'">Back</button>';
+  const previous=row.previous?'<a href="#face-'+row.previous+'" target="_blank" rel="noopener">Last disguise</a>':'';
+  const navigation=back+change+previous;
   const phase=i<split?'The reflection':'The accessory';
   const bar='<div class="top"><span class="pc">'+cap(id)+(sex?' · '+sex:'')+'</span><span>'+phase+' · '+Math.min(i+1,n)+' of '+n+'</span></div>'+
     '<div class="trackline" aria-hidden="true"><span style="flex:'+split+'"><i style="width:'+Math.min(100,i/split*100)+'%"></i></span><span style="flex:6"><i style="width:'+Math.max(0,(i-split)/6*100)+'%"></i></span></div>';
   if (!q) {
-    render(bar+'<div class="card"><h2>The jeweler holds out her hand.</h2><p>“There you are. You may take it off as often as you like. Put it on again and you’ll see the very same face.”</p><p class="hint">This seals '+cap(id)+'’s disguise. There are no retakes.</p><div class="actions"><button class="control primary"'+attrs+'>Put it on</button>'+change+'</div></div>',id);
+    render(bar+'<div class="card"><h2>The jeweler holds out her hand.</h2><p>“There you are. You may take it off as often as you like. Put it on again and you’ll see the very same face.”</p><div class="actions"><button class="control primary"'+attrs+'>Put it on</button>'+navigation+'</div></div>',id);
     return;
   }
   const transition=i===split&&isNew(row)?'<p class="aside">“The face is settled. Now, what shall hold it?”</p>':'';
   const options=q.slice(1).map((s,n)=>'<button class="option"'+attrs+' data-answer="'+n+'">'+s+'</button>').join('');
-  render(bar+transition+'<h2 class="prompt">'+q[0]+'</h2><div class="options">'+options+'</div><div class="actions">'+change+'</div>',id);
+  render(bar+transition+'<h2 class="prompt">'+q[0]+'</h2><div class="options">'+options+'</div><div class="actions">'+navigation+'</div>',id);
 }
 function reveal(row) {
   const {id,answers,result:r,sex}=row;
@@ -731,18 +845,31 @@ function reveal(row) {
     ['Build',r.build],[r.folk==='Tabaxi'?'Coat':r.folk==='Tiefling'?'Skin, hair & horns':'Skin & hair',r.appearance],
     ['Eyes',r.eyes],['Voice',r.voice],['Carriage',r.walk]
   ];
-  const lines=fields.map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
+  const lines=[['Age',r.age],...fields].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
   const title=r.metal+' '+r.form.toLowerCase();
-  const name=isNew(row)?sex+' '+r.type:r.folk;
+  const name=resultName(row), code=fittingCode(row);
+  const retry=readonly?'<a href="disguise.html">Take the quiz</a>':
+    '<button class="control" data-retry data-rev="'+(row.rev??0)+'">Retake quiz</button>'+change;
   const magic='While you wear it, you become the person in the mirror. The change holds up to touch and close inspection. Remove it to return to yourself. Each time you put it on, the same disguise returns.';
   const flight=pc.flight?'<p><strong>Flight.</strong> '+pc.flight+' Your wings remain hidden.</p>':'';
-  render('<article class="card"><div class="top"><span class="pc">'+pc.name+'</span><span class="badge bd">'+r.age+'</span></div><h2>'+name+'</h2>'+
+  render('<article class="card"><div class="top"><span class="pc">'+pc.name+'</span></div><h2>'+name+'</h2>'+
     '<dl>'+lines+'</dl><h3>What the witness remembers</h3><p class="flavor">'+r.feature+'</p></article>'+
     '<article class="card"><div class="item">'+icon(drawings[r.form])+'<h3>'+title+'</h3></div><p class="flavor">'+r.mark+'</p><p>'+magic+'</p>'+flight+'</article>'+
-    '<div class="actions"><button class="control primary" data-copy>Copy result link</button><button class="control" data-print>Print</button>'+(readonly?'':change)+'</div>'+
-    '<p class="status" role="status">Save a copy of the link to see this disguise on another device.</p>',id);
+    '<section class="fitting"><div class="hint">Fitting code</div><code>'+code+'</code>'+
+    '<div class="actions"><button class="control primary" data-code>Copy code</button><button class="control" data-copy>Copy result link</button><button class="control" data-print>Print</button></div>'+
+    '<p class="status" role="status">Save this code or send it to your DM as a record of your fitting.</p></section>'+
+    '<div class="actions">'+retry+'</div>',id);
   const link=new URL(location.href);
-  link.hash=(isNew(row)?'face2-'+id+'-'+sex[0]+'-':'face1-'+id+'-')+answers.join('');
+  link.hash='face-'+code;
+  main.querySelector('[data-code]').onclick=async()=>{
+    const status=main.querySelector('.status');
+    try {
+      await navigator.clipboard.writeText(code);
+      status.textContent='Fitting code copied. It includes your choices.';
+    } catch {
+      status.textContent='Select the code above and copy it manually.';
+    }
+  };
   main.querySelector('[data-copy]').onclick=async()=>{
     const status=main.querySelector('.status');
     try {
@@ -779,39 +906,34 @@ main.addEventListener('click',async event=>{
     current=data.id||null;
     return refresh();
   }
+  if ('retry' in data) return sitting(current,Number(data.rev));
   if (!('step' in data || data.sex)) return;
   busy=true;
   try {
-    if (data.sex) {
-      const saved=await records(current);
-      show(saved||{id:current,sex:data.sex,edition:2,answers:[]});
-    } else {
-      btn.classList.add('chosen');
-      const [record]=await Promise.all([
-        records(current,{step:Number(data.step),answer:Number(data.answer),sex:data.wearer}),
-        new Promise(resolve=>setTimeout(resolve,260))
-      ]);
-      if (record) show(record);
-      else sitting(current);
-    }
+    const begin=!!data.sex, back='back' in data;
+    const advance={begin,back,rev:Number(data.rev),step:Number(data.step),answer:Number(data.answer),sex:data.sex||data.wearer};
+    if (!begin && !back) btn.classList.add('chosen');
+    const [record]=await Promise.all([
+      records(current,advance),
+      begin||back?null:new Promise(resolve=>setTimeout(resolve,260))
+    ]);
+    if (record) show(record);
+    else sitting(current);
   } catch { btn.classList.remove('chosen'); failure(); }
   finally { busy=false; }
 });
 function start() {
+  if (location.hash==='#ledger') {
+    readonly=true;
+    return ledger();
+  }
   if (location.hash.startsWith('#face')) {
     readonly=true;
-    const [,edition,id,letter,code]=/^#face([12])-([a-z]+)-(?:([MF])-)?(\d+)$/.exec(location.hash)||[];
-    const list=edition==='2'?questions:original.questions;
-    if (!ids.includes(id) || Boolean(letter)!==(edition==='2') || code.length!==list.length ||
-        [...code].some((n,i)=>Number(n)>=list[i].length-1)) {
-      intro.hidden=true;
-      notice.textContent='This result link is incomplete. Ask the wearer for the full link.';
-      return;
-    }
-    const answers=[...code].map(Number);
-    const sex=letter==='M'?'Male':'Female';
-    if (edition==='2') return reveal({id,edition:2,sex,answers,result:portrait(id,answers,sex)});
-    return reveal({id,answers,result:original.portrait(id,answers)});
+    const row=readFitting(location.hash);
+    if (row) return reveal(row);
+    intro.hidden=true;
+    notice.textContent='This result link is incomplete or invalid. Ask the wearer for the full link.';
+    return;
   }
   try {
     const open=indexedDB.open('medir-disguises',1);
