@@ -6,206 +6,163 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#08090f" media="(prefers-color-scheme: dark)">
-<meta name="description" content="A magical disguise for the agents of V.E.R.U.">
+<meta name="description" content="A disguise and magical accessory quiz for The Mediran Chronicles.">
 <meta name="robots" content="noindex, nofollow">
 <title>A Borrowed Face – The Mediran Chronicles</title>
-<link rel="stylesheet" href="crown.css"><script src="crown.js" defer></script>
 <script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..600&family=Marcellus&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="medir.css">
 <style>
+  /* A single title ornament, with the rest of the page set in Medir's three faces. */
   .wrap {
-    position:relative; z-index:1;
-    max-width:var(--page-w); margin:auto;
-    padding:0 var(--pad-r) calc(4rem + env(safe-area-inset-bottom)) var(--pad-l);
+    position:relative; margin:auto; max-width:var(--page-w);
+    padding:0 var(--pad-r) calc(3rem + env(safe-area-inset-bottom)) var(--pad-l);
   }
-  h2,h3,p,dl,dd,blockquote { margin:0 }
-  h2,h3,legend { font:400 1.5rem/1.2 var(--font-display); text-wrap:balance }
-  h2 { font-size:clamp(1.5rem,1.15rem + 1.2vw,2rem) }
-  .hint,.top,dt,.control,.status,.notice,.section small,.fitting label,.ledger label {
-    font:400 .9375rem/1.5 var(--font-ui); color:var(--text-dim)
-  }
-  .hint { margin-top:1rem }
-  .pc { color:var(--pc); font-weight:500 }
+  h2,h3,p,dl,dd { margin:0 }
+  h2,h3 { font:400 1.6rem/1.2 var(--font-display); text-wrap:balance }
+  a,button { transition:color .16s, border-color .16s, background-color .16s }
   main:focus { outline:none }
   main a { color:var(--gold); text-underline-offset:.22em }
-  .actions,.top,.section,.item { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1rem }
-  .top,.section { justify-content:space-between; font-variant-numeric:tabular-nums }
-  .actions { margin-top:1.5rem; gap:.65rem }
-  .control {
-    display:inline-flex; justify-content:center; align-items:center; gap:.45rem;
-    min-height:46px; padding:.6rem 1rem; color:var(--text);
-    background:var(--btn-fill); border:1px solid var(--border-hi); border-radius:var(--r-ctl);
-    box-shadow:var(--btn-shadow); transition:border-color .16s,color .16s;
+  main button { border:0; border-radius:0; background:none; padding:0; min-height:44px }
+  .medir-bar { padding-top:max(1.25rem,env(safe-area-inset-top)) }
+  .medir-home { font-size:.97rem }
+  .medir-toggle .track,.medir-toggle .knob {
+    position:static; display:grid; place-items:center; width:auto; height:auto; background:none;
+    color:var(--text-dim); box-shadow:none; transform:none !important;
   }
-  .primary { color:var(--on-gold); background:var(--gold-fill); border-color:var(--gold-edge) }
-  .plain { padding-inline:0; color:var(--text-dim); background:none; border-color:transparent; box-shadow:none }
-  .control .sigil { width:1rem; height:1rem }
-  .actions .plain:last-child { margin-left:auto }
-  .notice { margin-top:1rem; color:var(--maroon) }
-  .status { margin-top:.55rem; font-size:.875rem }
-  .appear { animation:arrive .18s ease-out both }
-  @keyframes arrive { from { opacity:0; transform:translateY(3px) } }
+  .medir-toggle { margin-right:-.65rem }
+  .medir-toggle svg { width:1.18rem; height:1.18rem; stroke-width:1.55 }
+  .page-head { text-align:center; margin:clamp(3rem,11svh,8rem) auto 0 }
+  .page-title {
+    font-size:clamp(1.72rem,8.1vw,4.55rem); line-height:1.15; text-transform:uppercase;
+    font-weight:400; letter-spacing:.052em; text-indent:.052em;
+  }
+  .inlay { color:var(--gold-line); width:clamp(10.5rem,37vw,17rem); margin:1.35rem auto 0; overflow:visible }
+  .page-head.compact { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; margin:0 }
+  .appear { animation:appear .17s ease-out }
+  @keyframes appear { from { opacity:0 } }
 
-  /* The Seeker's key stays beside the title during a fitting. */
-  .page-head { display:grid; grid-template-columns:minmax(0,1fr) 24%; column-gap:1.6rem; align-content:center }
-  .page-mark { align-self:end }
-  .mirror { grid-area:1 / 2 / 4 / 3; width:100%; max-width:6.25rem; align-self:center; justify-self:center; color:var(--gold-line) }
-  .page-sub { max-width:32rem }
-  .page-head.compact { display:flex; align-items:center; gap:.85rem; margin:clamp(2rem,5vw,3.8rem) 0 1.8rem }
-  .compact .mirror,.compact .page-sub,.reading .mirror { display:none }
-  .compact .page-mark { margin:0; align-self:center }
-  .compact .sigil { width:1.8rem; height:1.8rem }
-  .compact .page-title { font-size:1.5rem; color:var(--text-dim) }
-  .reading { display:block }
-  .section { padding-bottom:1.25rem; gap:.4rem 1rem }
-
-  /* Names sit on one ruled register rather than individual tiles. */
-  .roster { display:grid; column-gap:2.75rem; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  /* Character selection */
+  .start { margin:clamp(2.2rem,6svh,4rem) auto 0; max-width:35rem; text-align:center }
+  .start h2 { color:var(--text-dim); font:italic 400 1.325rem/1.35 var(--font-text); margin-bottom:1.45rem }
+  .roster,.sex { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(1.3rem,5vw,3rem) }
   .agent,.option {
-    background:none; border:0; border-bottom:1px solid var(--border); border-radius:0;
-    display:flex; align-items:center; gap:1rem; width:100%; text-align:left;
-    transition:background-color .16s,color .16s;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    width:100%; min-height:3.55rem; line-height:1.3; border-bottom:1px solid var(--border);
+    padding:.65rem .3rem; text-align:center; text-wrap:balance;
   }
-  .agent { padding:1.25rem .35rem }
-  .agent:nth-child(-n+2) { border-top:1px solid var(--border-hi) }
-  .agent b { color:var(--pc); font:400 1.55rem/1.2 var(--font-display) }
-  .agent small { flex:1; text-align:right; color:var(--text-dim); font-size:1.0625rem; line-height:1.3 }
-  .agent .sigil,.option .sigil { flex:none; color:var(--text-ghost); width:1.12rem; height:1.12rem; transition:transform .16s }
-  .agent.done .sigil { color:var(--gold) }
+  .agent { min-height:clamp(4rem,8.6svh,5rem); font:400 clamp(1.42rem,3vw,1.82rem)/1.25 var(--font-display) }
+  .agent:nth-child(-n+2),.option:first-child,.sex .option { border-top:1px solid var(--border) }
+  .agent small { font:400 .79rem/1.6 var(--font-ui); color:var(--text-dim); margin-top:.2rem }
+  .agent:has(small) { color:var(--pc) }
 
-  /* Questions */
-  .interview { max-width:41rem; margin-inline:auto }
-  .wrap:has(.interview),body:has(.interview) { --page-w:47rem }
-  .prompt { font-size:clamp(1.65rem,1.15rem + 2vw,2.45rem); line-height:1.2; margin:clamp(1.6rem,4vw,2.5rem) 0 1.5rem }
-  .trackline { display:flex; gap:.6rem; margin-top:.8rem }
-  .trackline span { display:flex; gap:3px }
-  .trackline i { flex:1; height:3px; background:var(--border-hi) }
-  .trackline .filled { background:var(--gold-line) }
-  .trackline .here { background:var(--text) }
-  fieldset { padding:0; margin:1.9rem 0 0; border:0; min-width:0 }
-  legend { padding:0; margin-bottom:1rem }
-  .aside { font-style:italic; color:var(--text-dim); margin-top:1.5rem; max-width:34rem }
-  .aside+.prompt { margin-top:.8rem }
-  .options,.sheet {
-    background:var(--slab-fill); border:1px solid var(--slab-edge); border-radius:var(--r-card);
-    box-shadow:var(--slab-shadow);
+  /* Interview */
+  .interview { max-width:38rem; margin:clamp(2rem,8svh,6rem) auto 0; text-align:center }
+  .actions,.top { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1.5rem; justify-content:space-between }
+  .top,.pc,.control,.hint,.notice,.status,.actions a,.ledger label,dt {
+    font:400 .9rem/1.5 var(--font-ui); color:var(--text-dim); font-variant-numeric:tabular-nums;
   }
-  .option { justify-content:space-between; padding:1rem 1.3rem; line-height:1.4; min-height:3.5rem }
-  .option:last-child { border-bottom:0 }
-  .option .sigil { visibility:hidden; color:var(--gold) }
-  .sex { display:grid; grid-template-columns:1fr 1fr }
-  .sex .option { border-bottom:0 }
-  .sex .option:first-child { border-right:1px solid var(--border) }
-  .sex .sigil { visibility:visible }
-  .option:focus-visible { outline-offset:-2px }
-  .interview .actions { margin-top:1rem; justify-content:space-between }
-  .interview .actions a { font:400 .9375rem/1.5 var(--font-ui) }
-  .interview .actions .plain:last-child { margin-left:0 }
-  .interview .name { font-size:clamp(1.8rem,1rem + 3vw,2.6rem); color:var(--pc); margin-bottom:.85rem }
-  .interview .end { margin-top:1rem }
-
+  .pc { color:var(--pc); letter-spacing:.025em }
+  .progress { height:1px; background:var(--border-hi); margin-top:.85rem }
+  .progress i { display:block; background:var(--gold-line); height:2px }
+  .prompt { font-size:clamp(1.75rem,4.5vw,2.55rem); line-height:1.22; margin:clamp(2rem,6svh,4rem) auto clamp(1.7rem,5svh,3.4rem) }
+  .options { max-width:28rem; margin-inline:auto }
+  .option { font:400 1.35rem/1.35 var(--font-text) }
+  .interview .actions { margin:1.3rem auto 0; max-width:28rem }
+  .interview .actions a,.bottom a { text-decoration:none }
+  .setup { margin-top:clamp(4rem,16svh,10rem) }
+  .setup .prompt { margin:1.1rem auto 2.5rem }
+  .setup .actions { justify-content:center; margin-top:.55rem }
+  .hint { margin:2rem auto 0; font-size:.86rem; max-width:30rem; text-wrap:balance }
+  .notice { color:var(--maroon); margin:1rem auto; text-align:center }
+  .notice:empty,.status:empty { display:none }
+  .control { display:inline-flex; align-items:center; justify-content:center; gap:.4rem }
+  .primary { color:var(--gold) }
   @media (hover:hover) and (pointer:fine) {
-    .agent:hover,.option:hover { background:var(--surface-2) }
-    .agent:hover .sigil,.option:hover .sigil { visibility:visible; transform:translateX(3px); color:var(--gold) }
-    .control:hover { border-color:var(--gold-line) }
-    .plain:hover { border-color:transparent; color:var(--text) }
+    .agent:hover,.option:hover { color:var(--gold); border-bottom-color:var(--gold-line); background:var(--gold-fill) }
+    .agent:hover { color:var(--pc) }
+    .control:hover,main a:hover,.medir-toggle:hover .knob { color:var(--gold) }
   }
-  .option.chosen,.option:active,.agent:active { color:var(--gold); background:var(--gold-fill); box-shadow:var(--gold-shadow) }
-  .option.chosen .sigil,.option:focus-visible .sigil { visibility:visible }
-  .control:not(.plain):active { box-shadow:var(--btn-press) }
-
-  /* One sheet for the wearer and the piece. */
-  .sheet { padding:clamp(1.25rem,3.5vw,2.25rem) }
-  .identity h2,.summary h2 { margin-top:.4rem; font-size:clamp(1.85rem,1.25rem + 2.4vw,2.75rem) }
-  .details { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); margin-top:1.4rem; padding-top:1.5rem; border-top:1px solid var(--border) }
-  .traits { padding-right:1.65rem }
-  dl { display:grid; grid-template-columns:6.25rem minmax(0,1fr); gap:.6rem 1rem; line-height:1.38 }
-  dt { padding-top:.12rem }
-  .piece { padding-left:1.65rem; border-left:1px solid var(--border); line-height:1.5 }
-  .item { flex-direction:column; align-items:start; margin-bottom:.5rem }
-  .item .sigil { width:3.4rem; height:3.4rem; color:var(--gold) }
-  .piece p+p { margin-top:1rem }
-  .piece strong { color:var(--pc); font-weight:600 }
-  .flavor,blockquote { color:var(--text-dim); font-style:italic }
-  .witness { margin-top:1.4rem; border-top:1px solid var(--border); padding-top:1.25rem }
-  blockquote { margin-top:.45rem; line-height:1.45 }
-  .fitting { margin:1.6rem 0 0; border-bottom:1px solid var(--border); padding-bottom:1.35rem }
-  .fitting .actions,.ledger .actions { margin-top:.4rem }
-  .fitting code { margin-right:auto; font:500 1.18rem/1.6 var(--font-ui); letter-spacing:.06em; color:var(--gold); user-select:all; -webkit-user-select:all }
-
-  /* The ledger */
-  .ledger input {
-    min-width:0; flex:1 1 15rem; height:46px; font:400 1rem/1.5 var(--font-ui);
-    padding:.6rem .9rem; background:var(--well-fill); border:1px solid var(--slab-edge);
-    border-radius:var(--r-ctl); box-shadow:var(--well-shadow);
+  .agent:active,.option:active,.option.chosen,.agent:focus-visible,.option:focus-visible {
+    color:var(--gold); background:var(--gold-fill); border-bottom-color:var(--gold-line);
   }
-  .summary { margin-top:2rem; border-top:1px solid var(--border-hi); padding-top:1.6rem }
+
+  /* Results */
+  .sheet { margin-top:clamp(2.5rem,7svh,5rem) }
+  .sheet header { text-align:center }
+  .sheet h2,.summary h2 { margin-top:.55rem; font-size:clamp(1.85rem,4vw,2.95rem) }
+  .details { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(2rem,5vw,4rem);
+    margin-top:2.2rem; padding-block:2rem; border-block:1px solid var(--border-hi) }
+  dl { display:grid; grid-template-columns:6.25rem minmax(0,1fr); align-content:start; gap:.6rem 1.25rem; line-height:1.4 }
+  dt { padding-top:.15rem }
+  .piece { line-height:1.48 }
+  .piece h3 { color:var(--gold); font-size:1.65rem }
+  .piece p { margin-top:1.05rem }
+  .piece .flavor,.flavor { margin-top:.45rem; color:var(--text-dim); font-style:italic }
+  .share { margin-top:1rem }
+  .share code { margin-right:auto; font:400 1.12rem/1.5 var(--font-ui); letter-spacing:.065em; user-select:all; -webkit-user-select:all }
+  .share [data-code] { color:var(--gold) }
+  .status { font-size:.85rem; margin:.35rem 0 }
+  .bottom { margin-top:1.4rem }
+
+  /* Answer lookup */
+  .reading { margin-top:clamp(2.5rem,6svh,4rem) }
+  .reading .page-title { font-size:clamp(1.75rem,5vw,2.8rem) }
+  .ledger { max-width:33rem; margin:2.8rem auto }
+  .ledger .actions { margin-top:.4rem; gap:.75rem }
+  .ledger input { flex:1 1 12rem; min-width:0; height:48px; font:400 1rem/1.5 var(--font-ui);
+    padding:.6rem .75rem; background:var(--surface); border:1px solid var(--border-hi); border-radius:var(--r-ctl) }
+  .ledger .control { min-height:48px; padding-inline:1rem; border:1px solid var(--gold-line); border-radius:var(--r-ctl) }
+  .summary { padding-top:1.6rem; border-top:1px solid var(--border-hi) }
   #entry h3 { margin-top:2rem }
   #entry ol { margin:.8rem 0 0; padding:0; list-style:none }
-  #entry li { display:grid; grid-template-columns:2rem minmax(0,1.8fr) minmax(0,1fr); gap:.3rem 1rem; align-items:baseline;
-    border-top:1px solid var(--border); padding:.85rem 0; line-height:1.4; break-inside:avoid }
+  #entry li { display:grid; grid-template-columns:2rem minmax(0,1.8fr) minmax(0,1fr);
+    gap:.3rem 1rem; align-items:baseline; border-top:1px solid var(--border); padding:.85rem 0; line-height:1.4; break-inside:avoid }
   #entry strong { color:var(--pc); font-weight:600 }
   #entry .num { font:400 .875rem var(--font-ui); color:var(--text-ghost); font-variant-numeric:tabular-nums }
-
-  @media (max-width:51rem) {
-    .details { display:block }
-    .traits { padding-right:0 }
-    .piece { margin-top:1.5rem; padding:1.35rem 0 0; border-left:0; border-top:1px solid var(--border) }
-    .item { flex-direction:row; flex-wrap:nowrap; align-items:center }
-    .item .sigil { width:2.4rem; height:2.4rem }
-    .roster { column-gap:1.5rem }
-    .agent { gap:.6rem }
+  @media (max-width:49rem) {
+    .details { display:block; margin-top:1.5rem; padding-block:1.5rem }
+    .piece { margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--border) }
+    .share .actions { gap:.25rem 1.2rem }
   }
-  @media (max-width:42rem) {
-    .page-head { grid-template-columns:minmax(0,1fr) 3.5rem; column-gap:.75rem; margin-block:2rem }
-    .mirror { grid-row:1 / 3; justify-self:end; stroke-width:1.6 }
-    .page-sub { grid-column:1 / -1; margin-top:1rem; font-size:1.125rem }
-    .page-mark { margin-bottom:.5rem }
-    .page-head.compact { margin:1.9rem 0 1.45rem }
-    .compact .page-title { font-size:1.25rem }
-    .section { padding-bottom:.85rem }
-    .section small { font-size:.86rem }
-    .roster { grid-template-columns:1fr }
-    .agent:nth-child(2) { border-top:0 }
-    .agent { padding:.82rem .1rem; gap:.7rem }
-    .agent b { font-size:1.375rem }
-    .agent small { font-size:1rem }
-    .prompt { margin-block:1.3rem }
-    .option { padding:.8rem 1rem }
-    .actions { gap:.5rem }
-    .control { font-size:.9rem; padding-inline:.8rem }
-    .plain { padding-inline:0 }
-    dl { grid-template-columns:min(31%,6.1rem) minmax(0,1fr); gap:.6rem .75rem; font-size:1.1rem }
-    dt { font-size:.865rem }
-    .details { margin-top:1.15rem; padding-top:1.1rem }
-    .fitting code { flex-basis:100% }
-    .fitting .control { flex:auto; padding-inline:.65rem }
+  @media (max-width:38rem) {
+    .medir-bar { padding-top:max(.6rem,env(safe-area-inset-top)) }
+    .page-head:not(.compact) { margin-top:clamp(3.5rem,12svh,6.5rem) }
+    .inlay { margin-top:1rem }
+    .start h2 { font-size:1.2rem }
+    .roster { margin-inline:.35rem }
+    .agent { min-height:4.3rem }
+    .interview { margin-top:clamp(1.4rem,5svh,3.5rem) }
+    .setup { margin-top:12svh }
+    .prompt { margin-block:1.8rem }
+    .option { font-size:1.23rem; min-height:3.2rem }
+    .interview .actions { margin-top:1rem; column-gap:.9rem }
+    .sheet { margin-top:1.9rem }
+    dl { grid-template-columns:min(31%,6rem) minmax(0,1fr); gap:.55rem .75rem; font-size:1.12rem }
+    dt { font-size:.855rem }
+    .piece h3 { font-size:1.45rem }
+    .share code { flex-basis:100% }
+    .bottom { margin-top:.7rem }
     #entry li { grid-template-columns:1.4rem minmax(0,1fr); column-gap:.6rem }
     #entry strong { grid-column:2 }
   }
-  @media (max-width:24rem) {
-    .page-head { grid-template-columns:1fr }
-    .mirror { display:none }
-    .page-head:not(.compact) .page-title { font-size:1.92rem }
-    .section small { width:100% }
-    .sex .option { justify-content:center }
-    .sex .sigil { display:none }
-    .sheet { padding:1rem }
-    .fitting .control { font-size:.8375rem }
+  @media (max-height:42rem) {
+    .interview,.setup,.page-head:not(.compact),.start { margin-top:1.5rem }
+    .prompt,.setup .prompt { margin-block:1.25rem }
+    .agent,.option { min-height:3rem; padding-block:.42rem }
   }
   @media print {
     .wrap { padding:0 }
     .actions,.status,.notice,.page-head,.ledger,.summary a { display:none }
-    .fitting .actions { display:block }
-    .fitting .control { display:none }
-    .wrap .sheet { padding:0; border:0; box-shadow:none; background:none }
+    .share .actions { display:block }
+    .share .control { display:none }
+    .sheet { margin-top:0 }
     .wrap dl { grid-template-columns:7.5rem 1fr; gap:.25rem .65rem }
     .wrap h2 { font-size:1.65rem }
     .wrap .piece,.wrap dl,main { font-size:12pt }
-    .wrap .piece,.wrap .details,.wrap .witness { margin-top:.8rem; padding-top:.8rem }
+    .wrap .piece,.wrap .details { margin-top:.8rem; padding-top:.8rem }
     body .wrap * { color:black }
   }
 </style>
@@ -218,15 +175,10 @@
 <div class="wrap">
 
   <header class="page-head">
-    <div class="page-mark"><svg class="sigil" viewBox="0 0 24 24" role="img" aria-label="The Seeker: Secrets, Curiosity, Shadows"><title>The Seeker: Secrets, Curiosity, Shadows</title><circle cx="7.4" cy="12" r="4.2"/><circle cx="7.4" cy="12" r="1.5"/><path d="M11.6 12h9.4M18.4 12v3.6M15.8 12v2.6"/></svg></div>
     <h1 class="page-title">A Borrowed Face</h1>
-    <p class="page-sub" id="intro">The jeweler turns a little mirror facedown on the counter. “I’ll need you to sit very still. Your reflection has a few errands to run.”</p>
-    <svg class="mirror" viewBox="0 0 100 136" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
-      <path d="M31 10h38l15 15v59L69 99H31L16 84V25Z"/>
-      <path d="M33 15h34l12 12v55L67 94H33L21 82V27Z" stroke-width=".8"/>
-      <path d="m50 4 9 6-9 6-9-6Z" fill="var(--bg)"/>
-      <path d="M33 63 59 37M43 65l17-17" opacity=".65"/>
-      <path d="M16 55H9v34l17 17h48l17-17V55h-7M46 106v13h8v-13M32 125v-6h36v6m-47 5v-5h58v5M16 130h68"/>
+    <svg class="inlay" viewBox="0 0 300 20" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M0 10h100l5-5h38l7 5 7-5h38l5 5h100M70 14h32l5-5h28l15 9 15-9h28l5 5h32"/>
+      <path d="m150 0 5 4-5 4-5-4z" fill="currentColor" stroke="none"/>
     </svg>
   </header>
   <main tabindex="-1"><noscript>Enable JavaScript to take the quiz and save your disguise.</noscript></main>
@@ -267,7 +219,7 @@ const questions = [
   ['A good luck charm ought to be…', 'Found', 'Given', 'Made', 'Stolen'],
   ['Salt or honey?', 'Salt', 'Honey'],
   ['A single thread hangs loose from a tapestry. What do you do?', 'Pull it', 'Cut it', 'Tuck it away', 'Leave it'],
-  ['The jeweler turns the mirror toward you. Which of you smiles first?', 'I do.', 'My reflection does.']
+  ['You look in the mirror. Who smiles first?', 'I do.', 'My reflection does.']
 ];
 const accessoryStart = 16;
 const people = ['Human','Half-Elf','Elf','Dwarf','Halfling','Gnome','Tabaxi','Tiefling'];
@@ -438,36 +390,36 @@ const subspeciesOf=scale(2,[
 // Four possible memories for each symbol. The fear, word and theater
 // answers influence which detail stood out to the witness.
 const features = [
-  '“One dimple, on the right. Deep enough to hide a pea in.”',
-  '“There was a little round birthmark just below the ear.”',
-  '“One front tooth was capped in gold.”',
-  '“I remember a cleft chin.”',
-  '“A pale scar went straight through the left eyebrow.”',
-  '“Broke that nose twice, I’d wager. Once each way.”',
-  '“The little finger on the right hand bent in toward the others.”',
-  '“There was a narrow gap between the front teeth.”',
-  '“Beautiful hands. I remember thinking how much I’d like to paint them.”',
-  '“A faded tattoo curled around the wrist.”',
-  '“When they smiled, the left corner of their mouth went up first.”',
-  '“There was a little whorl in the hair above the right ear.”',
-  '“The longest lashes I’ve ever seen. They touched the cheeks.”',
-  '“There was a beauty mark just below the left eye.”',
-  '“A burn across the back of the right hand. I saw it when the coin changed hands.”',
-  '“That smile! I could pick it out from across the square.”',
-  '“Cheekbones sharp enough to cut glass.”',
-  '“There was a tiny V missing from the rim of one ear.”',
-  '“One eyebrow went up in the middle, like a little roof.”',
-  '“There were three small moles in a triangle on the neck.”',
-  '“Unusually long fingers, even for a musician.”',
-  '“A thin scar ran from the corner of the mouth down to the chin.”',
-  '“Such thick eyebrows. They nearly met over the nose.”',
-  '“A white streak ran through the hair above the left ear.”'
+  'A deep dimple in the right cheek',
+  'A small round birthmark below the ear',
+  'A gold-capped front tooth',
+  'A cleft chin',
+  'A pale scar through the left eyebrow',
+  'A crooked nose, broken twice',
+  'An inward bend in the right little finger',
+  'A narrow gap between the front teeth',
+  'Exceptionally beautiful hands',
+  'A faded tattoo around the wrist',
+  'A lopsided smile, higher on the left',
+  'A whorl of hair above the right ear',
+  'Long lashes that brush the cheeks',
+  'A beauty mark below the left eye',
+  'A burn scar on the back of the right hand',
+  'A striking smile',
+  'High, sharp cheekbones',
+  'A V-shaped notch in one ear',
+  'One sharply arched eyebrow',
+  'Three small moles in a triangle on the neck',
+  'Unusually long fingers',
+  'A thin scar from the corner of the mouth to the chin',
+  'Thick eyebrows that nearly meet',
+  'A white streak of hair above the left ear'
 ];
 const localFeatures={
-  Tabaxi:{4:'“A pale scar cut through the fur over the left eye.”',5:'“The nose was pink on one side and black on the other.”',11:'“The tip of the tail had a little kink in it.”',12:'“All the whiskers on one side were shorter than the others.”',18:'“One ear folded over at the tip.”',19:'“Three white whiskers grew out of a single dark spot.”',22:'“One paw was white up to the wrist.”',23:'“There was a white blaze between the ears.”'},
-  Tiefling:{11:'“A fine silver band had been fitted round one horn.”',17:'“A chip out of the tip of the left horn. I could see the file marks.”',23:'“One horn was a good inch longer than the other.”'},
-  Elf:{17:'“The tip of the right ear had been split and sewn back together.”'},
-  'Half-Elf':{17:'“One ear was quite a bit more pointed than the other.”'}
+  Tabaxi:{4:'A pale scar through the fur above the left eye',5:'A nose that’s pink on one side and black on the other',11:'A kink in the tip of the tail',12:'Shorter whiskers on one side',18:'A folded ear tip',19:'Three white whiskers growing from one dark spot',22:'One white paw up to the wrist',23:'A white blaze between the ears'},
+  Tiefling:{11:'A fine silver band around one horn',17:'A chip at the tip of the left horn',23:'One horn an inch longer than the other'},
+  Elf:{17:'A stitched split in the tip of the right ear'},
+  'Half-Elf':{17:'One ear noticeably more pointed than the other'}
 };
 function witness(a,folk,age) {
   const score = features.map((_,i)=>{
@@ -481,7 +433,7 @@ function witness(a,folk,age) {
   const tied=score.map((_,i)=>i).filter(i=>score[i]===best);
   const n=tied[(a[5]+a[7]+a[13])%tied.length];
   if (localFeatures[folk]?.[n]) return localFeatures[folk][n];
-  if (n===23 && age>=3) return '“A little star tattooed just behind the ear.”';
+  if (n===23 && age>=3) return 'A small star tattooed behind the ear';
   return features[n];
 }
 
@@ -594,24 +546,10 @@ function portrait(id,a,sex) {
   return {folk,type,sex,age:ages[age],fields,feature:witness(a,folk,age),
     form,metal:metals[materialOf(a)],mark:marks[markOf(a)]+side};
 }
-const drawings = {
-  Ring:'<circle cx="12" cy="14" r="7.5"/><circle cx="12" cy="14" r="5.4"/><path d="m8 5 2-3h4l2 3-4 3zM8 5h8"/>',
-  Pendant:'<path d="m4 2 8 8 8-8M12 10l5 5-5 7-5-7zM12 13v6"/>',
-  'Ear cuff':'<path d="M18 6C12-2 3 4 3 12s9 14 15 6l-3-3c-4 4-8 1-8-3s4-7 8-3zM3 10l4 1m-4 3 4-1"/>',
-  Hairpin:'<path d="m3 21 11-13 2 2zM14 8c-3-6 2-7 3-4 5-2 5 3 3 4 0 3-3 4-4 2zM16 8l2-2"/>',
-  Bracelet:'<ellipse cx="12" cy="10" rx="10" ry="5"/><path d="M2 10v4a10 5 0 0 0 20 0v-4M7 14.4v4M17 14.4v4m-7-1.5 2-1.8 2 1.8-2 2z"/>',
-  'Belt buckle':'<rect x="2" y="5" width="20" height="14" rx="3"/><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 5v14m0-7h14"/>',
-  Brooch:'<path d="m12 2 3 6 7 4-7 4-3 6-3-6-7-4 7-4zM4 20l6-6m4-4 6-6"/><circle cx="12" cy="12" r="3"/>',
-  'Coat button':'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>'
-};
 const main=document.querySelector('main');
-const intro=document.querySelector('#intro');
 const notice=document.querySelector('.notice');
 const ids=Object.keys(party);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-const icon=path=>'<svg class="sigil" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
-const arrow=icon('<path d="m9 5 7 7-7 7"/>');
-const check=icon('<path d="m4 12 5 5L20 6"/>');
 const change='<button class="control plain" data-home>All characters</button>';
 const head=document.querySelector('.page-head');
 const valid=row=>row?.edition===2;
@@ -670,13 +608,12 @@ function resultName(row) {
   return row.sex+' '+row.result.type;
 }
 function ledger() {
-  document.title='The Jeweler’s Ledger – The Mediran Chronicles';
-  document.querySelector('.page-title').textContent='The Jeweler’s Ledger';
-  render('<form class="ledger"><label for="fitting">Fitting code or result link</label>'+
+  document.title='Quiz Answers – The Mediran Chronicles';
+  document.querySelector('.page-title').textContent='Quiz Answers';
+  render('<form class="ledger"><label for="fitting">Result code or link</label>'+
     '<div class="actions"><input id="fitting" type="text" required maxlength="500" autocomplete="off" autocapitalize="characters" spellcheck="false">'+
-    '<button class="control primary" type="submit">Read fitting</button></div></form>'+
+    '<button class="control primary" type="submit">View answers</button></div></form>'+
     '<div id="entry" aria-live="polite"></div>',null,false);
-  intro.hidden=true;
   const field=main.querySelector('#fitting'), entry=main.querySelector('#entry');
   main.querySelector('form').onsubmit=e=>{
     e.preventDefault();
@@ -684,7 +621,7 @@ function ledger() {
     entry.innerHTML='';
     notice.textContent='';
     if (!row) {
-      notice.textContent='That fitting couldn’t be read. Check the code or paste the full result link.';
+      notice.textContent='Check the code or paste the full result link.';
       field.select();
       return;
     }
@@ -696,8 +633,8 @@ function ledger() {
     entry.innerHTML='<article class="summary"><div class="top"><span class="pc">'+party[row.id].name+'</span>'+
       '<a href="#face-'+fittingCode(row)+'" target="_blank" rel="noopener">View disguise</a></div>'+
       '<h2>'+resultName(row)+'</h2><p class="flavor">'+r.age+' · '+r.metal+' '+r.form.toLowerCase()+'</p>'+
-      '<h3>The reflection</h3><ol>'+answers.slice(0,split).join('')+'</ol>'+
-      '<h3>The accessory</h3><ol start="'+(split+1)+'">'+answers.slice(split).join('')+'</ol></article>';
+      '<h3>Disguise</h3><ol>'+answers.slice(0,split).join('')+'</ol>'+
+      '<h3>Accessory</h3><ol start="'+(split+1)+'">'+answers.slice(split).join('')+'</ol></article>';
     field.select();
   };
 }
@@ -711,6 +648,9 @@ function records(id,advance) {
     let value,changed=false;
     request.onsuccess=()=>{
       value=id?(valid(request.result)?request.result:undefined):request.result.filter(valid);
+      for (const row of (id?[value]:value)) {
+        if (row && !row.result && row.answers.length===questions.length) row.result=makePortrait(row);
+      }
       if (!advance || advance.rev!==(value?.rev??0)) return;
       if (advance.begin && ['Male','Female'].includes(advance.sex)) {
         const previous=value?.result?fittingCode(value):value?.previous;
@@ -720,11 +660,12 @@ function records(id,advance) {
         const q=questions;
         if (advance.back && advance.step>0) {
           value.answers.pop();
-        } else if (advance.step===q.length) {
-          value.result=makePortrait(value);
-          delete value.previous;
-        } else if (Number.isInteger(advance.answer)&&advance.answer>=0&&advance.answer<q[advance.step].length-1) {
+        } else if (advance.step<q.length && Number.isInteger(advance.answer)&&advance.answer>=0&&advance.answer<q[advance.step].length-1) {
           value.answers.push(advance.answer);
+          if (value.answers.length===q.length) {
+            value.result=makePortrait(value);
+            delete value.previous;
+          }
         } else return;
       }
       value.rev=advance.rev+1;
@@ -740,7 +681,6 @@ function records(id,advance) {
 }
 function render(html,id,focus=true) {
   current=id;
-  intro.hidden=!!id || readonly;
   head.className='page-head'+(id?' compact':readonly?' reading':'');
   main.style.setProperty('--pc',id?'var(--c-'+id+')':'var(--gold)');
   main.innerHTML='<div class="appear">'+html+'</div>';
@@ -753,66 +693,59 @@ function render(html,id,focus=true) {
 function roster(list,focus) {
   const entries=ids.map(id=>{
     const saved=list.find(row=>row.id===id);
-    const state=saved?.result?'View disguise':saved?'Continue · '+saved.answers.length+' of '+questions.length:party[id].folk;
-    return '<button class="agent'+(saved?.result?' done':'')+'" data-id="'+id+'" style="--pc:var(--c-'+id+')"><b>'+cap(id)+'</b><small>'+state+'</small>'+(saved?.result?check:arrow)+'</button>';
+    const state=saved?.result?'View result':saved?'Resume · '+saved.answers.length+' of '+questions.length:'';
+    return '<button class="agent" data-id="'+id+'" style="--pc:var(--c-'+id+')">'+cap(id)+
+      (state?'<small>'+state+'</small>':'')+'</button>';
   });
-  render('<div class="section"><h2>Who sits for the jeweler?</h2><small>22 questions</small></div><div class="roster">'+entries.join('')+'</div>',null,focus);
+  render('<section class="start"><h2>Choose your character</h2><div class="roster">'+entries.join('')+'</div></section>',null,focus);
 }
 function sitting(id,rev=0) {
-  render('<div class="interview"><h2 class="name">'+party[id].name+'</h2><p>Answer as '+cap(id)+'. Go with the first thing that calls to you.</p>'+
-    '<p class="hint">You can pause and return in this browser or retake the quiz at any time.</p>'+
-    '<fieldset><legend>Choose the sex of your disguise</legend><div class="options sex">'+
-    ['Male','Female'].map(sex=>'<button class="option" data-rev="'+rev+'" data-sex="'+sex+'">'+sex+arrow+'</button>').join('')+
-    '</div></fieldset><div class="actions">'+change+'</div></div>',id);
+  render('<section class="interview setup"><p class="pc">'+party[id].name+'</p>'+
+    '<h2 class="prompt">Choose the sex of your disguise</h2><div class="options sex">'+
+    ['Male','Female'].map(sex=>'<button class="option" data-rev="'+rev+'" data-sex="'+sex+'">'+sex+'</button>').join('')+
+    '</div><p class="hint">Answer all 22 questions as '+cap(id)+'. You can retake the quiz.</p>'+
+    '<div class="actions">'+change+'</div></section>',id);
 }
 function show(row) {
-  const {id,answers,result,sex}=row;
-  if (result) return reveal(row);
-  const list=questions, n=list.length, split=n-6;
-  const i=answers.length, q=list[i], attrs=' data-rev="'+(row.rev??0)+'" data-step="'+i+'"'+(sex?' data-wearer="'+sex+'"':'');
-  const back=i?'<button class="control plain" data-back'+attrs+'>Back</button>':
-    '<button class="control plain" data-retry data-rev="'+(row.rev??0)+'">Back</button>';
-  const previous=row.previous?'<a href="#face-'+row.previous+'" target="_blank" rel="noopener">Last disguise</a>':'';
-  const navigation=back+previous+change;
-  const phase=i<split?'The reflection':'The accessory';
-  const track=(start,size)=>'<span style="flex:'+size+'">'+Array.from({length:size},(_,j)=>
-    '<i class="'+(start+j<i?'filled':start+j===i?'here':'')+'"></i>').join('')+'</span>';
-  const bar='<div class="interview"><div class="top"><span class="pc">'+cap(id)+' · '+sex+'</span><span>'+phase+' · '+Math.min(i+1,n)+' of '+n+'</span></div>'+
-    '<div class="trackline" aria-hidden="true">'+track(0,split)+track(split,n-split)+'</div>';
-  if (!q) {
-    render(bar+'<div class="end"><h2 class="prompt">The jeweler holds out her hand.</h2><p>“There you are. You may take it off as often as you like. Put it on again and you’ll see the very same face.”</p><div class="actions"><button class="control primary"'+attrs+'>Put it on</button>'+navigation+'</div></div></div>',id);
-    return;
-  }
-  const transition=i===split?'<p class="aside">“The face is settled. Now, what shall hold it?”</p>':'';
-  const options=q.slice(1).map((s,n)=>'<button class="option"'+attrs+' data-answer="'+n+'">'+s+arrow+'</button>').join('');
-  render(bar+transition+'<h2 class="prompt">'+q[0]+'</h2><div class="options">'+options+'</div><div class="actions">'+navigation+'</div></div>',id);
+  const {id,answers,sex}=row;
+  const i=answers.length, n=questions.length;
+  if (i===n) return reveal(row);
+  const attrs=' data-rev="'+(row.rev??0)+'" data-step="'+i+'" data-wearer="'+sex+'"';
+  const back=i?'<button class="control" data-back'+attrs+'>Back</button>':
+    '<button class="control" data-retry data-rev="'+(row.rev??0)+'">Back</button>';
+  const previous=row.previous?'<a href="#face-'+row.previous+'" target="_blank" rel="noopener">Last result</a>':'';
+  const [prompt,...choices]=questions[i];
+  const options=choices.map((s,n)=>'<button class="option"'+attrs+' data-answer="'+n+'">'+s+'</button>').join('');
+  render('<section class="interview"><div class="top"><span class="pc">'+cap(id)+'</span>'+
+    '<span>'+(i<accessoryStart?'Disguise':'Accessory')+' &nbsp; '+(i+1)+' / '+n+'</span></div>'+
+    '<div class="progress" aria-hidden="true"><i style="width:'+100*(i+1)/n+'%"></i></div>'+
+    '<h2 class="prompt">'+prompt+'</h2><div class="options">'+options+'</div>'+
+    '<div class="actions">'+back+previous+change+'</div></section>',id);
 }
 function reveal(row) {
-  const {id,answers,result:r,sex}=row;
-  const pc=party[id];
-  const fields=r.fields;
-  const lines=[['Age',r.age],...fields].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
+  const {id}=row;
+  const pc=party[id], r=makePortrait(row);
+  const lines=[['Age',r.age],...r.fields,['Feature',r.feature]].map(([label,value])=>
+    '<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
   const title=r.metal+' '+r.form.toLowerCase();
-  const name=resultName(row), code=fittingCode(row);
+  const code=fittingCode(row);
   const retry=readonly?'<a href="disguise.html">Take the quiz</a>':
-    '<button class="control" data-retry data-rev="'+(row.rev??0)+'">Retake quiz</button>'+change;
-  const magic='While you wear it, you become the person in the mirror. The change holds up to touch and close inspection. Remove it to return to yourself. Each time you put it on, the same disguise returns.';
-  const flight=pc.flight?'<p><strong>Flight.</strong> '+pc.flight+' Your wings remain hidden.</p>':'';
-  render('<article class="sheet"><div class="identity"><div class="top"><span class="pc">'+pc.name+'</span></div><h2>'+name+'</h2></div>'+
-    '<div class="details"><div class="traits"><dl>'+lines+'</dl></div>'+
-    '<section class="piece"><div class="item">'+icon(drawings[r.form])+'<h3>'+title+'</h3></div><p class="flavor">'+r.mark+'</p><p>'+magic+'</p>'+flight+'</section></div>'+
-    '<section class="witness"><h3>What the witness remembers</h3><blockquote>'+r.feature+'</blockquote></section></article>'+
-    '<section class="fitting"><div class="hint">Fitting code</div>'+
-    '<div class="actions"><code>'+code+'</code><button class="control primary" data-code>Copy code</button><button class="control" data-copy>Copy result link</button><button class="control" data-print>Print</button></div>'+
-    '<p class="status" role="status">Save this code or send it to your DM as a record of your fitting.</p></section>'+
-    '<div class="actions">'+retry+'</div>',id);
+    change+'<button class="control" data-retry data-rev="'+(row.rev??0)+'">Retake quiz</button>';
+  const magic='The disguise holds up to touch and close inspection. Removing the accessory restores your true form. Putting it back on restores the same disguise.';
+  const flight=pc.flight?'<p>'+pc.flight+' Your wings remain hidden.</p>':'';
+  render('<article class="sheet"><header><p class="pc">'+pc.name+'</p><h2>'+resultName(row)+'</h2></header>'+
+    '<div class="details"><dl>'+lines+'</dl>'+
+    '<section class="piece"><h3>'+title+'</h3><p class="flavor">'+r.mark+'</p><p>'+magic+'</p>'+flight+'</section></div></article>'+
+    '<section class="share"><div class="actions"><code>'+code+'</code><button class="control" data-code>Copy code</button>'+
+    '<button class="control" data-copy>Copy link</button><button class="control" data-print>Print</button></div>'+
+    '<p class="status" role="status"></p></section><div class="actions bottom">'+retry+'</div>',id);
   const link=new URL(location.href);
   link.hash='face-'+code;
   main.querySelector('[data-code]').onclick=async()=>{
     const status=main.querySelector('.status');
     try {
       await navigator.clipboard.writeText(code);
-      status.textContent='Fitting code copied. It includes your choices.';
+      status.textContent='Code copied. It includes your choices.';
     } catch {
       status.textContent='Select the code above and copy it manually.';
     }
@@ -821,7 +754,7 @@ function reveal(row) {
     const status=main.querySelector('.status');
     try {
       await navigator.clipboard.writeText(link.href);
-      status.textContent='Copied. Anyone with the link can view this disguise.';
+      status.textContent='Link copied. It includes your choices.';
     } catch {
       const a=document.createElement('a');
       a.href=link.href; a.textContent='Link to this disguise';
@@ -831,7 +764,7 @@ function reveal(row) {
   main.querySelector('[data-print]').onclick=()=>window.print();
 }
 function failure() {
-  notice.textContent='This browser couldn’t access the saved answers. Allow site storage and reload to continue. No new disguise was issued.';
+  notice.textContent='This browser couldn’t access the saved answers. Allow site storage and reload to continue.';
 }
 async function refresh(focus=true) {
   if (busy || readonly || !db) return;
@@ -862,7 +795,7 @@ main.addEventListener('click',async event=>{
     if (!begin && !back) btn.classList.add('chosen');
     const [record]=await Promise.all([
       records(current,advance),
-      begin||back?null:new Promise(resolve=>setTimeout(resolve,260))
+      begin||back?null:new Promise(resolve=>setTimeout(resolve,165))
     ]);
     if (record) show(record);
     else sitting(current);
@@ -901,3 +834,4 @@ start();
 </script>
 </body>
 </html>
+
